@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>125 HIGHSCHOOL · Қатысу журналы</title>
+<meta name="theme-color" content="#1f3a5f">
+<style>
+:root{
+  --navy:#1f3a5f;--navy2:#2c5282;--gold:#e8a317;--bg:#f3f5fa;--card:#fff;--line:#e3e7ef;
+  --ink:#1b2333;--mute:#6b7488;--ok:#1f9d55;--no:#d64545;--late:#d98e04;--exc:#3d6fd6;
+  --r:14px;--sh:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+header h1{font-size:16px;margin:0;line-height:1.15}
+header small{opacity:.75;font-size:12px}
+.mode{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);white-space:nowrap}
+.mode.live{background:#2f855a}
+nav{position:sticky;top:58px;z-index:19;display:flex;background:#fff;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;padding:12px 6px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+nav button.on{color:var(--navy);border-color:var(--gold)}
+main{max-width:860px;margin:0 auto;padding:14px 14px 120px}
+.view[hidden]{display:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.wa{background:#25d366;border-color:#25d366;color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+input[type=date],input[type=text],input[type=url],input[type=email],select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;min-width:0}
+label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+label.f+input,label.f+textarea{width:100%}
+.datebar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.datebar input{flex:1}
+.wd{font-weight:700;font-size:18px;margin:4px 2px 12px}
+.lessons{display:grid;gap:10px}
+.lesson{display:flex;align-items:center;gap:12px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;border-left:7px solid var(--c,#999);text-align:left;width:100%;border-top:0;border-right:0;border-bottom:0}
+.lesson .n{font-size:22px;font-weight:800;color:var(--navy);width:28px;text-align:center}
+.lesson .t{font-size:12px;color:var(--mute)}
+.lesson .c{font-weight:700;font-size:16px}
+.lesson .s{margin-left:auto;text-align:right;font-size:12px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:#e3f6ea;color:var(--ok)}.pill.no{background:#fde8e8;color:var(--no)}.pill.wait{background:#eef1f6;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.extra{margin-top:16px}
+.lhead{border-left:7px solid var(--c,#999)}
+.lhead h2{margin:0;font-size:19px}
+.lhead .meta{color:var(--mute);font-size:13px;margin-top:2px}
+.counts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.counts span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:#eef1f6}
+.toolbar{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.st{background:#fff;border-radius:12px;box-shadow:var(--sh);padding:10px 12px;margin-bottom:8px;border-left:5px solid #d5dae4}
+.st.s-Бар{border-left-color:var(--ok)}.st.s-Жоқ{border-left-color:var(--no);background:#fff8f8}
+.st.s-Кешікті{border-left-color:var(--late)}.st.s-Себепті{border-left-color:var(--exc)}
+.st-top{display:flex;align-items:center;gap:8px}
+.st-top .i{color:var(--mute);font-size:12px;width:20px}
+.st-top .nm{font-weight:600;flex:1}
+.ico{border:0;background:#f1f3f8;border-radius:8px;width:32px;height:30px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 2px;font-size:13px;font-weight:600}
+.seg button.on[data-v="Бар"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button.on[data-v="Жоқ"]{background:var(--no);border-color:var(--no);color:#fff}
+.seg button.on[data-v="Кешікті"]{background:var(--late);border-color:var(--late);color:#fff}
+.seg button.on[data-v="Себепті"]{background:var(--exc);border-color:var(--exc);color:#fff}
+.grades{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:7px}
+.grades button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 0;font-weight:700;font-size:13px}
+.grades button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.grades.off{opacity:.3;pointer-events:none}
+.st input.note{width:100%;margin-top:7px}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.savebar .btn{flex:1;max-width:420px;padding:13px}
+.banner{background:#fff4dd;border:1px solid #f3d38b;color:#7a5200;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.banner[hidden],.savebar[hidden]{display:none}
+.tablewrap{overflow:auto;background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin-top:12px;max-height:70vh}
+table{border-collapse:collapse;font-size:13px;min-width:100%}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:center;white-space:nowrap}
+th{position:sticky;top:0;background:#f7f8fb;font-size:12px;z-index:1}
+td.nm,th.nm{text-align:left;position:sticky;left:0;background:#fff;z-index:2;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+th.nm{background:#f7f8fb;z-index:3}
+.a{color:#fff;background:var(--no);border-radius:6px;padding:1px 6px;font-weight:700}
+.l{color:var(--late);font-weight:700}
+.e{color:var(--exc);font-weight:700}
+.g{font-weight:700}
+.lo{color:var(--no)}.hi{color:var(--ok)}
+.jfilters{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.jfilters label{font-size:12px;color:var(--mute);display:grid;gap:3px}
+.hint{font-size:13px;color:var(--mute)}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,25,40,.45)}
+.dlg{padding:18px}
+.dlg h3{margin:0 0 6px}
+.dlg textarea{width:100%;min-height:190px;margin-top:10px;font-size:14px}
+.dlg .row{margin-top:12px}
+.info{font-size:13px;border-radius:10px;padding:8px 10px;margin-top:8px}
+.info.ok{background:#e3f6ea;color:#17663a}.info.warn{background:#fff4dd;color:#7a5200}.info.mute{background:#eef1f6;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.steps{padding-left:20px;font-size:14px}
+.steps li{margin-bottom:6px}
+code{background:#eef1f6;border-radius:5px;padding:1px 5px;font-size:13px}
+@media(max-width:520px){.jfilters{grid-template-columns:1fr 1fr}.jfilters label:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">125</div>
+  <div><h1>125 HIGHSCHOOL</h1><small>Қатысу және бағалау журналы</small></div>
+  <span class="mode" id="mode">Демо</span>
+</header>
+<nav>
+  <button data-tab="today" class="on">Бүгін</button>
+  <button data-tab="journal">Журнал</button>
+  <button data-tab="settings">Баптау</button>
+</nav>
+
+<main>
+  <div class="banner" id="pending" hidden>
+    <span>⚠️ <b id="pendN">0</b> сабақ Google Sheets-ке әлі жіберілмеді (интернет жоқ).</span>
+    <button class="btn" id="retry" style="margin-left:auto">Қайта жіберу</button>
+  </div>
+
+  <!-- БҮГІН -->
+  <section class="view" id="v-today">
+    <div class="datebar">
+      <button class="btn" id="prev">◀</button>
+      <input type="date" id="date">
+      <button class="btn" id="next">▶</button>
+      <button class="btn" id="todayBtn">Бүгін</button>
+    </div>
+    <div class="wd" id="wd"></div>
+    <div class="lessons" id="lessons"></div>
+    <div class="card extra">
+      <b>Кестеден тыс сабақ</b>
+      <div class="hint">Ауыстыру немесе қосымша сабақ болса</div>
+      <div class="row" style="margin-top:8px">
+        <select id="xCls"></select>
+        <select id="xLes"></select>
+        <button class="btn pri" id="xOpen">Ашу</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- САБАҚ -->
+  <section class="view" id="v-lesson" hidden>
+    <button class="btn" id="back">← Артқа</button>
+    <div class="card lhead" id="lhead" style="margin-top:10px"></div>
+    <div class="toolbar">
+      <button class="btn gold" id="allIn">✓ Бәрі бар</button>
+      <button class="btn" id="clearAll">Тазалау</button>
+    </div>
+    <div class="hint" style="margin:-4px 2px 10px">Белгіленбей қалған оқушы сақтағанда <b>автоматты түрде «Жоқ»</b> болып белгіленеді.</div>
+    <div id="stList"></div>
+  </section>
+
+  <!-- ЖУРНАЛ -->
+  <section class="view" id="v-journal" hidden>
+    <div class="card">
+      <div class="jfilters">
+        <label>Сынып<select id="jCls"></select></label>
+        <label>Бастап<input type="date" id="jFrom"></label>
+        <label>Дейін<input type="date" id="jTo"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn pri" id="jLoad">Көрсету</button>
+        <button class="btn" id="jCsv">CSV жүктеу</button>
+        <span class="hint">Ж — жоқ · К — кешікті · С — себепті</span>
+      </div>
+    </div>
+    <div id="jOut"></div>
+  </section>
+
+  <!-- БАПТАУ -->
+  <section class="view" id="v-settings" hidden>
+    <div class="card">
+      <label class="f">Google Apps Script веб-қосымша сілтемесі (…/exec)</label>
+      <input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
+      <label class="f">Мұғалімнің аты-жөні (хабарламада шығады)</label>
+      <input type="text" id="sTeacher">
+      <label class="f">Пән</label>
+      <input type="text" id="sSubject">
+      <div class="row" style="margin-top:14px">
+        <button class="btn pri" id="sSave">Сақтау</button>
+        <button class="btn" id="sTest">Байланысты тексеру</button>
+      </div>
+      <div id="sInfo"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Қалай жалғаймын?</b>
+      <ol class="steps">
+        <li>Жаңа Google Sheets → <b>Кеңейтімдер → Apps Script</b> → <code>Code.gs</code> кодын қойыңыз.</li>
+        <li><code>setup</code> функциясын бір рет іске қосыңыз — «Сыныптар», «Оқушылар», «Журнал», «Хабарламалар» парақтары пайда болады.</li>
+        <li>«Сыныптар» парағына әр сыныптың <b>менторын, WhatsApp нөмірін, email-ін</b> жазыңыз.</li>
+        <li>«Оқушылар» парағына оқушыларды толтырыңыз: <b>Сынып | Аты-жөні</b>.</li>
+        <li><b>Енгізу → Жаңа енгізу → Веб-қосымша</b> (Орындау: Мен, Қолжетімді: Барлығы) → сілтемені осында қойыңыз.</li>
+      </ol>
+      <div class="hint">Сілтеме қойылмаса, сайт <b>демо режимде</b> жұмыс істейді (деректер тек осы құрылғыда сақталады).</div>
+    </div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <button class="btn pri" id="save">💾 Сақтау және менторға хабарлау</button>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="toast"></div>
+
+<script>
+/* ===================== Деректер ===================== */
+const TIMES={1:'09:00–09:45',2:'09:50–10:35',3:'10:45–11:30',4:'11:45–12:30',5:'12:35–13:20',6:'13:55–14:40',7:'14:45–15:30',8:'15:40–16:25',9:'16:35–17:20',10:'17:25–18:10'};
+// Апта күні (1=Дүйсенбі) → [сабақ №, сынып]
+const TT={
+  1:[[3,'10А'],[4,'11Д'],[5,'11Д'],[6,'11А'],[7,'11А'],[8,'11Г']],
+  2:[[3,'11В'],[4,'11В'],[5,'11Г']],
+  3:[[4,'11Ә'],[5,'11Ғ']],
+  4:[[3,'10А'],[4,'11Ғ'],[5,'11Ә'],[6,'10Ә'],[7,'10Ә']],
+  5:[[5,'11Б'],[6,'11Б']]
+};
+const BASE_CLASSES=[
+  {cls:'10А',title:'Cambridge Junior',dir:'физ-мат/инфо-мат',count:10,room:'209'},
+  {cls:'10Ә',title:'Harvard Junior',dir:'гео-мат/гео-ағылш',count:17,room:'203'},
+  {cls:'11А',title:'Cambridge Senior',dir:'физ-мат/инфо-мат',count:24,room:'208'},
+  {cls:'11Ә',title:'Harvard Senior',dir:'гео-мат',count:9,room:'201'},
+  {cls:'11Б',title:'Princeton Senior',dir:'гео-био/гео-ағылш',count:13,room:'205'},
+  {cls:'11В',title:'KAIST Senior',dir:'био-хим',count:12,room:'107'},
+  {cls:'11Г',title:'Oxford Senior',dir:'джт-ағылш/джт-гео',count:14,room:'101'},
+  {cls:'11Ғ',title:'Washington Senior',dir:'джт-ағылш',count:11,room:'204'},
+  {cls:'11Д',title:'Michigan Senior',dir:'джт-құқық',count:16,room:'103'}
+];
+const COLORS={'10А':'#b5d95a','10Ә':'#3399ff','11А':'#ff6a00','11Ә':'#2bbdbd','11Б':'#e000e0','11В':'#00b4e6','11Г':'#f0b240','11Ғ':'#a77bdb','11Д':'#ff3a00'};
+const WD=['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі'];
+const ST=['Бар','Жоқ','Кешікті','Себепті'];
+const LS={cfg:'h125_cfg',demo:'h125_demo',pending:'h125_pending'};
+
+/* ===================== Көмекші ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAT={A:'А',B:'В',E:'Е',K:'К',M:'М',H:'Н',O:'О',P:'Р',C:'С',T:'Т',X:'Х'};
+const norm=s=>String(s??'').trim().toUpperCase().replace(/\s+/g,'').replace(/[ABEKMHOPCTX]/g,c=>LAT[c]);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=s=>s?s.split('-').reverse().join('.'):'';
+const phoneWa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return d};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
+
+let cfg=Object.assign({url:'',teacher:'Юлдашев Қ. Ф.',subject:'Математикалық сауаттылық'},load(LS.cfg)||{});
+let classes=BASE_CLASSES.map(c=>({...c})), students=[], dayCache={}, cur=null, lastTable=null;
+const clsOf=c=>classes.find(x=>norm(x.cls)===norm(c))||{cls:c,title:'',room:''};
+const studentsOf=c=>students.filter(s=>norm(s.cls)===norm(c));
+const color=c=>COLORS[norm(c)]||'#8a94a6';
+
+/* ===================== Демо режим ===================== */
+const FIRST=['Айбек','Аружан','Нұрсұлтан','Дильназ','Ерасыл','Мадина','Темірлан','Жансая','Бекзат','Әсел','Алихан','Томирис','Санжар','Ақбота','Дамир','Інжу','Расул','Камила','Ерназар','Аяулым','Мирас','Зарина','Әли','Назерке','Асылжан','Сабина'];
+const INIT='АБДЕЖИКМНОРСТУШЫ';
+function demoInit(){
+  const cl=BASE_CLASSES.map((c,i)=>({...c,mentor:'Ментор '+(i+1)+' (демо)',phone:'',email:''}));
+  const st=[];
+  cl.forEach((c,ci)=>{for(let i=0;i<c.count;i++)st.push({cls:c.cls,name:FIRST[(i+ci*3)%FIRST.length]+' '+INIT[(i*7+ci)%INIT.length]+'.'})});
+  return {ok:true,classes:cl,students:st};
+}
+function demoRecords(from,to,c){return (load(LS.demo)||[]).filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(!c||norm(r.cls)===norm(c)))}
+function upsertLocal(arr,p){
+  const rest=arr.filter(r=>!(r.date===p.date&&+r.lesson===+p.lesson&&norm(r.cls)===norm(p.cls)));
+  return rest.concat(p.rows.map(r=>({date:p.date,lesson:+p.lesson,cls:p.cls,name:r.name,status:r.status,grade:r.grade,note:r.note})));
+}
+function demoPost(p){if(p.action==='saveLesson')store(LS.demo,upsertLocal(load(LS.demo)||[],p));return {ok:true,emailed:false}}
+
+/* ===================== API ===================== */
+const api={
+  demo:()=>!cfg.url,
+  async get(params){
+    const r=await fetch(cfg.url+'?'+new URLSearchParams(params));
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||'Қате'); return j;
+  },
+  async init(){return api.demo()?demoInit():api.get({action:'init'})},
+  async records(from,to,c){return api.demo()?demoRecords(from,to,c):(await api.get({action:'records',from,to,cls:c||''})).records},
+  async post(p){
+    if(api.demo()) return demoPost(p);
+    const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(p)});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||'Қате'); return j;
+  }
+};
+
+/* ===================== Жіберілмегендер кезегі ===================== */
+const pend=()=>load(LS.pending)||[];
+function showPending(){const n=pend().length;$('#pending').hidden=!n;$('#pendN').textContent=n}
+async function retryPending(){
+  const q=pend(); if(!q.length) return;
+  const left=[];
+  for(const p of q){try{await api.post(p)}catch(e){left.push(p)}}
+  store(LS.pending,left); showPending();
+  toast(left.length?'Әлі жіберілмегені бар: '+left.length:'Барлығы Google Sheets-ке жіберілді ✓');
+}
+
+/* ===================== Бастау ===================== */
+async function loadBase(){
+  $('#mode').textContent=api.demo()?'Демо режим':'Google Sheets';
+  $('#mode').classList.toggle('live',!api.demo());
+  try{
+    const r=await api.init();
+    if(r.classes&&r.classes.length) classes=r.classes.map(c=>({...(BASE_CLASSES.find(b=>norm(b.cls)===norm(c.cls))||{}),...c,room:String(c.room||'')}));
+    students=r.students||[];
+    if(!api.demo()&&!students.length) toast('«Оқушылар» парағы бос — оқушыларды толтырыңыз');
+  }catch(e){toast('Google Sheets-ке қосыла алмады: '+e.message)}
+  fillSelects();
+}
+function fillSelects(){
+  const opts=classes.map(c=>`<option value="${esc(c.cls)}">${esc(c.cls)} · ${esc(c.title)}</option>`).join('');
+  $('#xCls').innerHTML=opts;
+  $('#jCls').innerHTML='<option value="*">Барлық сыныптар (жиынтық)</option>'+opts;
+  $('#xLes').innerHTML=Object.keys(TIMES).map(n=>`<option value="${n}">${n}-сабақ · ${TIMES[n]}</option>`).join('');
+}
+
+/* ===================== Бүгін ===================== */
+async function loadDay(d){
+  try{dayCache[d]=await api.records(d,d,'')}catch(e){dayCache[d]=dayCache[d]||[];toast('Журналды жүктеу мүмкін болмады')}
+  pend().filter(p=>p.date===d).forEach(p=>{dayCache[d]=upsertLocal(dayCache[d],p)});
+  renderToday();
+}
+function renderToday(){
+  const d=$('#date').value, wd=parse(d).getDay();
+  $('#wd').textContent=WD[wd]+', '+fmt(d);
+  const list=TT[wd]||[], recs=dayCache[d]||[];
+  const extra=[...new Set(recs.map(r=>r.lesson+'|'+r.cls))].map(k=>k.split('|')).filter(([n,c])=>!list.some(([a,b])=>a==n&&norm(b)===norm(c))).map(([n,c])=>[+n,c]);
+  const all=list.concat(extra).sort((a,b)=>a[0]-b[0]);
+  if(!all.length){$('#lessons').innerHTML='<div class="empty card">Бұл күні кестеде сабақ жоқ 🙂</div>';return}
+  $('#lessons').innerHTML=all.map(([n,c])=>{
+    const k=clsOf(c), m=recs.filter(r=>+r.lesson===+n&&norm(r.cls)===norm(c));
+    const total=studentsOf(c).length||k.count||0, abs=m.filter(r=>r.status==='Жоқ').length;
+    const s=m.length?`<span class="pill ${abs?'no':'ok'}">${abs?abs+' жоқ':'✓ толық'}</span><div class="t" style="margin-top:3px">${m.length-abs}/${m.length} қатысты</div>`:'<span class="pill wait">Белгіленбеген</span>';
+    return `<button class="lesson" style="--c:${color(c)}" data-n="${n}" data-c="${esc(c)}">
+      <div class="n">${n}</div>
+      <div><div class="c">${esc(c)} · ${esc(k.title)}</div><div class="t">${TIMES[n]} · ${esc(k.room||'')} каб. · ${total} оқушы</div></div>
+      <div class="s">${s}</div></button>`;
+  }).join('');
+}
+
+/* ===================== Сабақ ===================== */
+function openLesson(date,lesson,c){
+  const m={}; (dayCache[date]||[]).filter(r=>+r.lesson===+lesson&&norm(r.cls)===norm(c)).forEach(r=>m[r.name]=r);
+  const names=studentsOf(c).map(s=>s.name);
+  Object.keys(m).forEach(n=>{if(!names.includes(n))names.push(n)});
+  if(!names.length){toast(c+' сыныбына оқушы енгізілмеген');return}
+  cur={date,lesson:+lesson,cls:c,rows:names.map(n=>({name:n,status:m[n]?.status||'',grade:m[n]?.grade??'',note:m[n]?.note||''}))};
+  show('lesson'); renderLesson(); scrollTo(0,0);
+}
+function renderLesson(){renderHead();$('#stList').innerHTML=cur.rows.map((r,i)=>rowHtml(r,i)).join('')}
+function renderHead(){
+  const k=clsOf(cur.cls);
+  $('#lhead').style.setProperty('--c',color(cur.cls));
+  const cnt=s=>cur.rows.filter(r=>r.status===s).length, un=cur.rows.filter(r=>!r.status).length;
+  $('#lhead').innerHTML=`<h2>${esc(cur.cls)} · ${esc(k.title)}</h2>
+    <div class="meta">${WD[parse(cur.date).getDay()]}, ${fmt(cur.date)} · ${cur.lesson}-сабақ (${TIMES[cur.lesson]}) · ${esc(k.room||'')} каб.</div>
+    <div class="meta">Ментор: <b>${esc(k.mentor||'көрсетілмеген')}</b></div>
+    <div class="counts"><span style="color:var(--ok)">Бар: ${cnt('Бар')}</span><span style="color:var(--no)">Жоқ: ${cnt('Жоқ')}</span><span style="color:var(--late)">Кешікті: ${cnt('Кешікті')}</span><span style="color:var(--exc)">Себепті: ${cnt('Себепті')}</span><span>Белгіленбеген: ${un}</span></div>`;
+}
+function rowHtml(r,i){
+  const canGrade=r.status==='Бар'||r.status==='Кешікті';
+  return `<div class="st s-${esc(r.status)}" data-i="${i}">
+    <div class="st-top"><span class="i">${i+1}</span><span class="nm">${esc(r.name)}</span><button class="ico" data-act="note" title="Пікір">✎</button></div>
+    <div class="seg">${ST.map(s=>`<button data-act="st" data-v="${s}" class="${r.status===s?'on':''}">${s}</button>`).join('')}</div>
+    <div class="grades ${canGrade?'':'off'}">${[1,2,3,4,5,6,7,8,9,10].map(g=>`<button data-act="gr" data-v="${g}" class="${+r.grade===g&&r.grade!==''?'on':''}">${g}</button>`).join('')}</div>
+    <input class="note" type="text" placeholder="Пікір (міндетті емес)" value="${esc(r.note)}" ${r.note?'':'hidden'}>
+  </div>`;
+}
+function refreshRow(i){const el=$(`.st[data-i="${i}"]`);const open=!el.querySelector('.note').hidden;el.outerHTML=rowHtml(cur.rows[i],i);if(open)$(`.st[data-i="${i}"] .note`).hidden=false;renderHead()}
+
+$('#stList').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const i=+b.closest('.st').dataset.i, r=cur.rows[i];
+  if(b.dataset.act==='st'){r.status=r.status===b.dataset.v?'':b.dataset.v;if(!(r.status==='Бар'||r.status==='Кешікті'))r.grade='';refreshRow(i)}
+  else if(b.dataset.act==='gr'){r.grade=+r.grade===+b.dataset.v?'':+b.dataset.v;if(!r.status)r.status='Бар';refreshRow(i)}
+  else if(b.dataset.act==='note'){const n=b.closest('.st').querySelector('.note');n.hidden=!n.hidden;if(!n.hidden)n.focus()}
+});
+$('#stList').addEventListener('input',e=>{if(e.target.classList.contains('note')){cur.rows[+e.target.closest('.st').dataset.i].note=e.target.value}});
+$('#allIn').onclick=()=>{cur.rows.forEach(r=>{if(!r.status)r.status='Бар'});renderLesson()};
+$('#clearAll').onclick=()=>{if(confirm('Барлық белгілерді тазалау керек пе?')){cur.rows.forEach(r=>{r.status='';r.grade='';r.note=''});renderLesson()}};
+
+function buildMsg(k,absent){
+  const lines=absent.map((r,i)=>`${i+1}. ${r.name} — ${r.status==='Жоқ'?'сабаққа келмеді':'кешігіп келді'}${r.note?' ('+r.note+')':''}`);
+  return `Құрметті ${k.mentor||'ментор'}!\n125 HIGHSCHOOL · ${k.cls} (${k.title||''})\n${fmt(cur.date)}, ${cur.lesson}-сабақ (${TIMES[cur.lesson]}), ${cfg.subject}\n\nСабаққа қатыспаған / кешіккен оқушылар:\n${lines.join('\n')}\n\nАта-аналарына хабарлауыңызды сұраймын.\nПән мұғалімі: ${cfg.teacher}`;
+}
+
+$('#save').onclick=async()=>{
+  const btn=$('#save'); if(btn.disabled) return;
+  const un=cur.rows.filter(r=>!r.status);
+  un.forEach(r=>{r.status='Жоқ';r.grade=''});
+  const k=clsOf(cur.cls), absent=cur.rows.filter(r=>r.status==='Жоқ'||r.status==='Кешікті');
+  const msg=absent.length?buildMsg(k,absent):'';
+  const p={action:'saveLesson',date:cur.date,lesson:cur.lesson,cls:cur.cls,subject:cfg.subject,teacher:cfg.teacher,rows:cur.rows.map(r=>({...r})),message:msg};
+  btn.disabled=true; btn.textContent='Сақталуда…';
+  let res;
+  try{res=await api.post(p)}catch(e){store(LS.pending,pend().concat([p]));showPending();res={offline:true,err:e.message}}
+  btn.disabled=false; btn.textContent='💾 Сақтау және менторға хабарлау';
+  dayCache[cur.date]=upsertLocal(dayCache[cur.date]||[],p);
+  renderLesson();
+  if(!absent.length){toast(res.offline?'Құрылғыда сақталды (интернет жоқ)':'Сақталды ✓ Барлығы қатысты');return}
+  notifyDialog(k,absent,msg,res,un.length);
+};
+
+function notifyDialog(k,absent,msg,res,autoN){
+  const ph=phoneWa(k.phone);
+  let mail;
+  if(res.offline) mail=`<div class="info warn">Интернет жоқ — деректер құрылғыда сақталды, кейін «Қайта жіберу» басыңыз.</div>`;
+  else if(res.emailed===true) mail=`<div class="info ok">✓ Менторға email автоматты түрде жіберілді: ${esc(res.email)}</div>`;
+  else if(res.emailed==='already') mail=`<div class="info mute">Бұл тізім менторға email арқылы бұрын жіберілген.</div>`;
+  else mail=`<div class="info mute">${api.demo()?'Демо режимде email жіберілмейді.':'Ментордың email-і «Сыныптар» парағында жоқ — WhatsApp арқылы жіберіңіз.'}</div>`;
+  $('#dlgBody').innerHTML=`<h3>Сақталды ✓ Менторға хабарлама</h3>
+    <div class="hint">${absent.length} оқушы қатыспады/кешікті${autoN?` · <b>${autoN}</b> белгіленбеген оқушы автоматты түрде «Жоқ» болды`:''}</div>
+    ${mail}
+    ${ph?'':`<div class="info warn">Ментордың WhatsApp нөмірі көрсетілмеген — WhatsApp ашылғанда контактты өзіңіз таңдайсыз.</div>`}
+    <textarea id="msg">${esc(msg)}</textarea>
+    <div class="row">
+      <button class="btn wa" id="wa">WhatsApp арқылы менторға</button>
+      <button class="btn" id="copy">Көшіру</button>
+      <button class="btn" id="close" style="margin-left:auto">Жабу</button>
+    </div>`;
+  const dlg=$('#dlg'); dlg.showModal();
+  $('#close').onclick=()=>dlg.close();
+  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#msg').value);toast('Көшірілді')}catch(e){$('#msg').select();document.execCommand('copy');toast('Көшірілді')}};
+  $('#wa').onclick=()=>{
+    const t=$('#msg').value;
+    window.open(`https://wa.me/${ph}?text=${encodeURIComponent(t)}`,'_blank');
+    api.post({action:'logNotify',date:cur.date,lesson:cur.lesson,cls:cur.cls,mentor:k.mentor||'',to:k.phone||'',names:absent.map(r=>r.name+' ('+r.status+')').join(', '),channel:'WhatsApp'}).catch(()=>{});
+  };
+}
+
+/* ===================== Журнал ===================== */
+async function loadJournal(){
+  const c=$('#jCls').value, from=$('#jFrom').value, to=$('#jTo').value;
+  $('#jOut').innerHTML='<div class="empty">Жүктелуде…</div>';
+  let recs;
+  try{recs=await api.records(from,to,c==='*'?'':c)}catch(e){$('#jOut').innerHTML=`<div class="empty">Қате: ${esc(e.message)}</div>`;return}
+  pend().forEach(p=>{if(p.date>=from&&p.date<=to&&(c==='*'||norm(p.cls)===norm(c)))recs=upsertLocal(recs,p)});
+  if(!recs.length){$('#jOut').innerHTML='<div class="empty card" style="margin-top:12px">Бұл аралықта жазба жоқ</div>';lastTable=null;return}
+  c==='*'?renderSummary(recs):renderGrid(c,recs);
+}
+const avg=a=>a.length?(a.reduce((s,x)=>s+x,0)/a.length):null;
+const gcls=v=>v==null?'':v<5?'lo':v>=8?'hi':'';
+function renderGrid(c,recs){
+  const cols=[...new Set(recs.map(r=>r.date+'|'+r.lesson))].sort();
+  const names=studentsOf(c).map(s=>s.name); recs.forEach(r=>{if(!names.includes(r.name))names.push(r.name)});
+  const map={}; recs.forEach(r=>map[r.name+'|'+r.date+'|'+r.lesson]=r);
+  const head=['№','Оқушы',...cols.map(k=>{const[d,l]=k.split('|');return fmt(d).slice(0,5)+' / '+l}),'Орташа','Ж','К','С'];
+  const rows=names.map((n,i)=>{
+    const rs=cols.map(k=>map[n+'|'+k]);
+    const g=rs.filter(r=>r&&r.grade!==''&&r.grade!=null).map(r=>+r.grade), a=avg(g);
+    const cnt=s=>rs.filter(r=>r&&r.status===s).length;
+    return {cells:[i+1,n,...rs.map(r=>!r?'':r.status==='Жоқ'?'Ж':r.status==='Себепті'?'С':(r.status==='Кешікті'?'К':'')+(r.grade!==''&&r.grade!=null?r.grade:(r.status==='Бар'?'+':''))),a==null?'':a.toFixed(1),cnt('Жоқ'),cnt('Кешікті'),cnt('Себепті')],a};
+  });
+  lastTable={head,rows:rows.map(r=>r.cells),name:'Журнал_'+c};
+  const cell=v=>{const s=String(v);if(s==='Ж')return'<span class="a">Ж</span>';if(s==='С')return'<span class="e">С</span>';if(s.startsWith('К'))return`<span class="l">К</span>${s.slice(1)?'<span class="g"> '+s.slice(1)+'</span>':''}`;return s?`<span class="g">${esc(s)}</span>`:''};
+  const pres=cols.map(k=>{const m=names.map(n=>map[n+'|'+k]).filter(Boolean);return m.filter(r=>r.status==='Бар'||r.status==='Кешікті').length+'/'+m.length});
+  $('#jOut').innerHTML=`<div class="tablewrap"><table><thead><tr>${head.map((h,i)=>`<th class="${i===1?'nm':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r=>`<tr>${r.cells.map((v,i)=>i===1?`<td class="nm">${esc(v)}</td>`:i>=2&&i<2+cols.length?`<td>${cell(v)}</td>`:i===2+cols.length?`<td class="g ${gcls(r.a)}">${v}</td>`:`<td>${v||(i>2+cols.length?'0':'')}</td>`).join('')}</tr>`).join('')}
+    <tr><td></td><td class="nm"><b>Қатысу</b></td>${pres.map(p=>`<td class="hint">${p}</td>`).join('')}<td colspan="4"></td></tr>
+  </tbody></table></div>`;
+}
+function renderSummary(recs){
+  const by={};
+  recs.forEach(r=>{const k=norm(r.cls)+'|'+r.name;(by[k]=by[k]||{cls:r.cls,name:r.name,list:[]}).list.push(r)});
+  const stud=Object.values(by).map(s=>{const g=s.list.filter(r=>r.grade!==''&&r.grade!=null).map(r=>+r.grade);const c=x=>s.list.filter(r=>r.status===x).length;return {...s,a:avg(g),no:c('Жоқ'),late:c('Кешікті'),exc:c('Себепті'),n:s.list.length}});
+  const cls=classes.map(k=>{const m=recs.filter(r=>norm(r.cls)===norm(k.cls));if(!m.length)return null;const pr=m.filter(r=>r.status==='Бар'||r.status==='Кешікті').length;const g=m.filter(r=>r.grade!==''&&r.grade!=null).map(r=>+r.grade);const les=new Set(m.map(r=>r.date+'|'+r.lesson)).size;return [k.cls,k.title,les,Math.round(pr/m.length*100)+'%',avg(g)==null?'—':avg(g).toFixed(1),m.filter(r=>r.status==='Жоқ').length,m.filter(r=>r.status==='Кешікті').length]}).filter(Boolean);
+  const risk=stud.filter(s=>s.no||s.late).sort((a,b)=>b.no-a.no||b.late-a.late);
+  const head=['Сынып','Оқушы','Сабақ','Жоқ','Кешікті','Себепті','Орташа балл'];
+  lastTable={head,rows:stud.sort((a,b)=>a.cls.localeCompare(b.cls)||a.name.localeCompare(b.name)).map(s=>[s.cls,s.name,s.n,s.no,s.late,s.exc,s.a==null?'':s.a.toFixed(1)]),name:'Жиынтық'};
+  $('#jOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Сынып</th><th class="nm">Атауы</th><th>Сабақ</th><th>Қатысу</th><th>Орташа балл</th><th>Жоқ</th><th>Кешікті</th></tr></thead><tbody>
+    ${cls.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="nm">${esc(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td class="g">${r[4]}</td><td>${r[5]?'<span class="a">'+r[5]+'</span>':0}</td><td>${r[6]}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h3 style="margin:18px 2px 0">Жиі қатыспайтын оқушылар</h3>
+  ${risk.length?`<div class="tablewrap"><table><thead><tr><th>Сынып</th><th class="nm">Оқушы</th><th>Жоқ</th><th>Кешікті</th><th>Орташа балл</th></tr></thead><tbody>
+    ${risk.map(s=>`<tr><td>${esc(s.cls)}</td><td class="nm">${esc(s.name)}</td><td>${s.no?'<span class="a">'+s.no+'</span>':0}</td><td>${s.late}</td><td class="g ${gcls(s.a)}">${s.a==null?'—':s.a.toFixed(1)}</td></tr>`).join('')}
+  </tbody></table></div>`:'<div class="empty card" style="margin-top:10px">Барлығы қатысқан 👏</div>'}`;
+}
+$('#jCsv').onclick=()=>{
+  if(!lastTable){toast('Алдымен «Көрсету» басыңыз');return}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='﻿'+[lastTable.head,...lastTable.rows].map(r=>r.map(q).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`${lastTable.name}_${$('#jFrom').value}_${$('#jTo').value}.csv`;a.click();
+};
+
+/* ===================== Баптау ===================== */
+function fillSettings(){$('#sUrl').value=cfg.url;$('#sTeacher').value=cfg.teacher;$('#sSubject').value=cfg.subject}
+$('#sSave').onclick=async()=>{
+  cfg={url:$('#sUrl').value.trim(),teacher:$('#sTeacher').value.trim()||'Мұғалім',subject:$('#sSubject').value.trim()||'Математика'};
+  if(cfg.url&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(cfg.url)){$('#sInfo').innerHTML='<div class="info warn">Сілтеме …/exec деп аяқталуы керек.</div>';return}
+  store(LS.cfg,cfg); dayCache={}; await loadBase(); loadDay($('#date').value);
+  $('#sInfo').innerHTML=`<div class="info ok">Сақталды ✓ ${api.demo()?'Демо режим':'Google Sheets: '+classes.length+' сынып, '+students.length+' оқушы'}</div>`;
+};
+$('#sTest').onclick=async()=>{
+  const u=$('#sUrl').value.trim(); if(!u){$('#sInfo').innerHTML='<div class="info warn">Сілтемені қойыңыз</div>';return}
+  $('#sInfo').innerHTML='<div class="info mute">Тексерілуде…</div>';
+  try{const r=await (await fetch(u+'?action=init')).json();if(!r.ok)throw new Error(r.error);
+    $('#sInfo').innerHTML=`<div class="info ok">✓ Байланыс бар: ${r.classes.length} сынып, ${r.students.length} оқушы. Енді «Сақтау» басыңыз.</div>`}
+  catch(e){$('#sInfo').innerHTML=`<div class="info warn">Қосылмады: ${esc(e.message)}. Енгізуде «Қолжетімді: Барлығы (Anyone)» таңдалғанын тексеріңіз.</div>`}
+};
+
+/* ===================== Навигация ===================== */
+function show(v){
+  $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v||(v==='lesson'&&b.dataset.tab==='today')));
+  $('#savebar').hidden=v!=='lesson';
+}
+$$('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='today')renderToday()});
+$('#lessons').addEventListener('click',e=>{const b=e.target.closest('.lesson');if(b)openLesson($('#date').value,+b.dataset.n,b.dataset.c)});
+$('#xOpen').onclick=()=>openLesson($('#date').value,+$('#xLes').value,$('#xCls').value);
+$('#back').onclick=()=>{show('today');renderToday()};
+$('#date').onchange=()=>loadDay($('#date').value);
+$('#prev').onclick=()=>{$('#date').value=addDays($('#date').value,-1);loadDay($('#date').value)};
+$('#next').onclick=()=>{$('#date').value=addDays($('#date').value,1);loadDay($('#date').value)};
+$('#todayBtn').onclick=()=>{$('#date').value=today();loadDay(today())};
+$('#jLoad').onclick=loadJournal;
+$('#retry').onclick=retryPending;
+window.addEventListener('online',retryPending);
+
+(async()=>{
+  // Бір реттік баптау сілтемесі: …/#api=https://script.google.com/…/exec
+  const hm=location.hash.match(/api=([^&]+)/);
+  if(hm){const u=decodeURIComponent(hm[1]);if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){cfg.url=u;store(LS.cfg,cfg);toast('Google Sheets жалғанды ✓')}history.replaceState(null,'',location.pathname)}
+  const t=today();
+  $('#date').value=t; $('#jTo').value=t; $('#jFrom').value=t.slice(0,8)+'01';
+  fillSettings(); showPending();
+  await loadBase(); loadDay(t);
+  if(pend().length&&navigator.onLine) retryPending();
+})();
+</script>
+</body>
+</html>
