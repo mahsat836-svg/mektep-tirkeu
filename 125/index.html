@@ -104,6 +104,30 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
 .steps{padding-left:20px;font-size:14px}
 .steps li{margin-bottom:6px}
 code{background:#eef1f6;border-radius:5px;padding:1px 5px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:#fff;font-weight:600;font-size:14px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:10px}
+.code{display:flex;gap:6px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:7px 8px 7px 10px;font-size:14px}
+.code b.k{font-size:17px;letter-spacing:2px;color:var(--navy)}
+.code button{border:0;background:#25d366;color:#fff;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700}
+textarea{width:100%;resize:vertical}
+.hwc{display:block;text-align:left;width:100%;border:0;border-left:7px solid var(--c);background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px}
+.hwc .c{font-weight:700;font-size:16px}
+.hwc .t{font-size:12px;color:var(--mute);margin-top:2px}
+.hwc .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill.blue{background:#e6eefc;color:var(--exc)}.pill.gray{background:#eef1f6;color:var(--mute)}
+.sub{background:#fff;border-radius:12px;box-shadow:var(--sh);padding:12px;margin-bottom:10px;border-left:5px solid #d5dae4}
+.sub.new{border-left-color:var(--gold)}.sub.done{border-left-color:var(--ok)}.sub.none{opacity:.65}
+.sub .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sub .nm{font-weight:700;flex:1}
+.sub .ans{background:#f7f8fb;border-radius:8px;padding:8px 10px;margin-top:8px;white-space:pre-wrap;font-size:14px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs a{display:block;width:92px;height:92px;border-radius:9px;border:1px solid var(--line);overflow:hidden;background:#f1f3f8 center/cover no-repeat;font-size:11px;color:var(--mute);text-decoration:none;display:grid;place-items:center;text-align:center}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.sub .gradebox{margin-top:10px}
+.sub .gradebox input{width:100%;margin-top:6px}
+.desc{white-space:pre-wrap;font-size:14px;margin-top:8px}
 @media(max-width:520px){.jfilters{grid-template-columns:1fr 1fr}.jfilters label:first-child{grid-column:1/-1}}
 </style>
 </head>
@@ -116,6 +140,7 @@ code{background:#eef1f6;border-radius:5px;padding:1px 5px;font-size:13px}
 <nav>
   <button data-tab="today" class="on">Бүгін</button>
   <button data-tab="journal">Журнал</button>
+  <button data-tab="hw">Үй жұмысы</button>
   <button data-tab="settings">Баптау</button>
 </nav>
 
@@ -175,11 +200,45 @@ code{background:#eef1f6;border-radius:5px;padding:1px 5px;font-size:13px}
     <div id="jOut"></div>
   </section>
 
+  <!-- ҮЙ ЖҰМЫСЫ -->
+  <section class="view" id="v-hw" hidden>
+    <div class="card">
+      <b style="font-size:16px">Жаңа тапсырма</b>
+      <label class="f">Сыныптар (бірнешеуін таңдауға болады)</label>
+      <div class="chips" id="hwCls"></div>
+      <label class="f">Тақырып</label>
+      <input type="text" id="hwTitle" placeholder="Мысалы: Пайызға есептер №1">
+      <label class="f">Тапсырма мәтіні</label>
+      <textarea id="hwDesc" rows="3" placeholder="Не орындау керек: есеп нөмірлері, нұсқау…"></textarea>
+      <label class="f">Материал сілтемесі (Google Drive, YouTube, сайт — міндетті емес)</label>
+      <input type="url" id="hwLink" placeholder="https://…">
+      <label class="f">Тапсыру мерзімі</label>
+      <input type="date" id="hwDue">
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="hwCreate">📤 Жариялау</button></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b style="font-size:16px">Оқушыларға сілтеме және сынып кодтары</b>
+      <div class="hint">Сілтеме мен кодты менторға жіберіңіз. Оқушы өз тобының кодымен кіреді.</div>
+      <div class="row" style="margin-top:8px"><input type="text" id="stuLink" readonly style="flex:1"><button class="btn" id="stuCopy">Көшіру</button></div>
+      <div id="codes" class="codes"></div>
+    </div>
+    <div class="row" style="margin:18px 2px 8px"><b style="font-size:17px">Тапсырмалар</b><select id="hwFilter" style="margin-left:auto"></select><button class="btn" id="hwReload">↻</button></div>
+    <div id="hwList" class="lessons"></div>
+  </section>
+
+  <section class="view" id="v-hwsub" hidden>
+    <button class="btn" id="hwBack">← Артқа</button>
+    <div class="card lhead" id="hwHead" style="margin-top:10px"></div>
+    <div id="subList" style="margin-top:12px"></div>
+  </section>
+
   <!-- БАПТАУ -->
   <section class="view" id="v-settings" hidden>
     <div class="card">
       <label class="f">Google Apps Script веб-қосымша сілтемесі (…/exec)</label>
       <input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
+      <label class="f">Мұғалім кілті</label>
+      <input type="text" id="sKey" placeholder="құпия кілт">
       <label class="f">Мұғалімнің аты-жөні (хабарламада шығады)</label>
       <input type="text" id="sTeacher">
       <label class="f">Пән</label>
@@ -253,7 +312,7 @@ const fmt=s=>s?s.split('-').reverse().join('.'):'';
 const phoneWa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return d};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 
-let cfg=Object.assign({url:'',teacher:'Юлдашев Қ. Ф.',subject:'Математикалық сауаттылық'},load(LS.cfg)||{});
+let cfg=Object.assign({url:'',key:'',teacher:'Юлдашев Қ. Ф.',subject:'Математикалық сауаттылық'},load(LS.cfg)||{});
 let classes=BASE_CLASSES.map(c=>({...c})), students=[], dayCache={}, cur=null, lastTable=null;
 const clsOf=c=>classes.find(x=>norm(x.cls)===norm(c))||{cls:c,title:'',room:''};
 const studentsOf=c=>students.filter(s=>norm(s.cls)===norm(c));
@@ -279,14 +338,14 @@ function demoPost(p){if(p.action==='saveLesson')store(LS.demo,upsertLocal(load(L
 const api={
   demo:()=>!cfg.url,
   async get(params){
-    const r=await fetch(cfg.url+'?'+new URLSearchParams(params));
+    const r=await fetch(cfg.url+'?'+new URLSearchParams({...params,key:cfg.key||''}));
     const j=await r.json(); if(!j.ok) throw new Error(j.error||'Қате'); return j;
   },
   async init(){return api.demo()?demoInit():api.get({action:'init'})},
   async records(from,to,c){return api.demo()?demoRecords(from,to,c):(await api.get({action:'records',from,to,cls:c||''})).records},
   async post(p){
     if(api.demo()) return demoPost(p);
-    const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(p)});
+    const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify({...p,key:cfg.key||''})});
     const j=await r.json(); if(!j.ok) throw new Error(j.error||'Қате'); return j;
   }
 };
@@ -491,9 +550,9 @@ $('#jCsv').onclick=()=>{
 };
 
 /* ===================== Баптау ===================== */
-function fillSettings(){$('#sUrl').value=cfg.url;$('#sTeacher').value=cfg.teacher;$('#sSubject').value=cfg.subject}
+function fillSettings(){$('#sKey').value=cfg.key||'';$('#sUrl').value=cfg.url;$('#sTeacher').value=cfg.teacher;$('#sSubject').value=cfg.subject}
 $('#sSave').onclick=async()=>{
-  cfg={url:$('#sUrl').value.trim(),teacher:$('#sTeacher').value.trim()||'Мұғалім',subject:$('#sSubject').value.trim()||'Математика'};
+  cfg={url:$('#sUrl').value.trim(),key:$('#sKey').value.trim(),teacher:$('#sTeacher').value.trim()||'Мұғалім',subject:$('#sSubject').value.trim()||'Математика'};
   if(cfg.url&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(cfg.url)){$('#sInfo').innerHTML='<div class="info warn">Сілтеме …/exec деп аяқталуы керек.</div>';return}
   store(LS.cfg,cfg); dayCache={}; await loadBase(); loadDay($('#date').value);
   $('#sInfo').innerHTML=`<div class="info ok">Сақталды ✓ ${api.demo()?'Демо режим':'Google Sheets: '+classes.length+' сынып, '+students.length+' оқушы'}</div>`;
@@ -501,18 +560,106 @@ $('#sSave').onclick=async()=>{
 $('#sTest').onclick=async()=>{
   const u=$('#sUrl').value.trim(); if(!u){$('#sInfo').innerHTML='<div class="info warn">Сілтемені қойыңыз</div>';return}
   $('#sInfo').innerHTML='<div class="info mute">Тексерілуде…</div>';
-  try{const r=await (await fetch(u+'?action=init')).json();if(!r.ok)throw new Error(r.error);
+  try{const r=await (await fetch(u+'?action=init&key='+encodeURIComponent($('#sKey').value.trim()))).json();if(!r.ok)throw new Error(r.error);
     $('#sInfo').innerHTML=`<div class="info ok">✓ Байланыс бар: ${r.classes.length} сынып, ${r.students.length} оқушы. Енді «Сақтау» басыңыз.</div>`}
   catch(e){$('#sInfo').innerHTML=`<div class="info warn">Қосылмады: ${esc(e.message)}. Енгізуде «Қолжетімді: Барлығы (Anyone)» таңдалғанын тексеріңіз.</div>`}
 };
 
+/* ===================== Үй жұмысы ===================== */
+let hwData={assignments:[],subs:[]}, hwCur=null, hwSel=new Set();
+const STU_URL=location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/')+'uy.html';
+const dtf=iso=>{const d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const driveId=u=>(String(u).match(/\/d\/([\w-]+)/)||String(u).match(/id=([\w-]+)/)||[])[1];
+function latestSubs(hwId){const m={};hwData.subs.filter(s=>s.hwId===hwId).forEach(s=>{(m[s.name]=m[s.name]||[]).push(s)});Object.values(m).forEach(a=>a.sort((x,y)=>x.time<y.time?1:-1));return m}
+function renderHwForm(){
+  $('#hwCls').innerHTML=classes.map(c=>`<button class="chip ${hwSel.has(c.cls)?'on':''}" data-c="${esc(c.cls)}">${esc(c.cls)}</button>`).join('');
+  if(!$('#hwDue').value)$('#hwDue').value=addDays(today(),2);
+  $('#stuLink').value=STU_URL;
+  $('#hwFilter').innerHTML='<option value="">Барлық сыныптар</option>'+classes.map(c=>`<option>${esc(c.cls)}</option>`).join('');
+}
+function renderCodes(){
+  $('#codes').innerHTML=classes.map(c=>`<div class="code" style="--c:${color(c.cls)}"><span><b>${esc(c.cls)}</b> · <b class="k">${esc(c.code||'—')}</b></span><button data-c="${esc(c.cls)}">WhatsApp</button></div>`).join('');
+}
+$('#codes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=clsOf(b.dataset.c);
+  const t=`125 HIGHSCHOOL · ${c.cls} (${c.title||''})\nҮй жұмысын тапсыру сайты: ${STU_URL}\nСынып коды: ${c.code}\n\nОқушылар сайтқа кіріп, кодты енгізеді, атын таңдайды да, жұмысын суретке түсіріп жібереді.`;
+  window.open(`https://wa.me/${phoneWa(c.phone)}?text=${encodeURIComponent(t)}`,'_blank')});
+$('#stuCopy').onclick=async()=>{try{await navigator.clipboard.writeText(STU_URL);toast('Көшірілді')}catch(e){$('#stuLink').select();document.execCommand('copy')}};
+$('#hwCls').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;hwSel.has(c)?hwSel.delete(c):hwSel.add(c);b.classList.toggle('on')});
+async function loadHw(){
+  renderHwForm();
+  if(api.demo()){$('#hwList').innerHTML='<div class="empty card">Үй жұмысы бөлімі Google Sheets жалғанғанда жұмыс істейді</div>';return}
+  renderCodes();
+  $('#hwList').innerHTML='<div class="empty">Жүктелуде…</div>';
+  try{hwData=await api.get({action:'hw'});renderHwList()}catch(e){$('#hwList').innerHTML=`<div class="empty card">Қате: ${esc(e.message)}</div>`}
+}
+function renderHwList(){
+  const f=$('#hwFilter').value;
+  const list=hwData.assignments.filter(h=>!f||norm(h.cls)===norm(f)).sort((a,b)=>a.created<b.created?1:-1);
+  if(!list.length){$('#hwList').innerHTML='<div class="empty card">Әзірге тапсырма жоқ. Жоғарыда жаңасын жариялаңыз.</div>';return}
+  $('#hwList').innerHTML=list.map(h=>{
+    const m=latestSubs(h.id), done=Object.keys(m).length, total=studentsOf(h.cls).length, unchecked=Object.values(m).filter(a=>!a[0].checked).length;
+    const over=h.due&&h.due<today();
+    return `<button class="hwc" style="--c:${color(h.cls)}" data-id="${esc(h.id)}">
+      <div class="c">${esc(h.cls)} · ${esc(h.title)}</div>
+      <div class="t">Мерзімі: ${h.due?fmt(h.due):'—'}${over?' (өтті)':''}</div>
+      <div class="pills"><span class="pill ok">Тапсырды: ${done}${total?'/'+total:''}</span>${unchecked?`<span class="pill no">Тексерілмеген: ${unchecked}</span>`:''}${h.active?'':'<span class="pill gray">Жабық</span>'}</div></button>`}).join('');
+}
+$('#hwFilter').onchange=renderHwList;
+$('#hwReload').onclick=loadHw;
+$('#hwList').addEventListener('click',e=>{const b=e.target.closest('.hwc');if(!b)return;hwCur=hwData.assignments.find(h=>h.id===b.dataset.id);show('hwsub');renderSubs();scrollTo(0,0)});
+$('#hwBack').onclick=()=>{show('hw');renderHwList()};
+$('#hwCreate').onclick=async()=>{
+  const p={action:'hwCreate',classes:[...hwSel],title:$('#hwTitle').value.trim(),desc:$('#hwDesc').value.trim(),link:$('#hwLink').value.trim(),due:$('#hwDue').value};
+  if(!p.classes.length){toast('Сынып таңдаңыз');return} if(!p.title){toast('Тақырып жазыңыз');return}
+  const b=$('#hwCreate');b.disabled=true;
+  try{await api.post(p);toast('Жарияланды ✓ '+p.classes.join(', '));$('#hwTitle').value='';$('#hwDesc').value='';$('#hwLink').value='';hwSel.clear();await loadHw()}catch(e){toast('Қате: '+e.message)}
+  b.disabled=false;
+};
+function renderSubs(){
+  const h=hwCur, m=latestSubs(h.id);
+  $('#hwHead').style.setProperty('--c',color(h.cls));
+  $('#hwHead').innerHTML=`<h2>${esc(h.cls)} · ${esc(h.title)}</h2>
+    <div class="meta">Мерзімі: ${h.due?fmt(h.due):'—'} · Тапсырды: ${Object.keys(m).length}/${studentsOf(h.cls).length}</div>
+    ${h.desc?`<div class="desc">${esc(h.desc)}</div>`:''}
+    ${h.link?`<div style="margin-top:8px"><a href="${esc(h.link)}" target="_blank" rel="noopener">📎 Материал</a></div>`:''}
+    <div class="row" style="margin-top:10px"><button class="btn" id="hwToggle">${h.active?'🔒 Тапсырманы жабу':'🔓 Қайта ашу'}</button></div>`;
+  $('#hwToggle').onclick=async()=>{try{await api.post({action:'hwToggle',id:h.id,active:!h.active});h.active=!h.active;renderSubs();toast(h.active?'Ашылды':'Жабылды')}catch(e){toast('Қате: '+e.message)}};
+  const names=studentsOf(h.cls).map(s=>s.name);Object.keys(m).forEach(n=>{if(!names.includes(n))names.push(n)});
+  const rank=n=>!m[n]?2:m[n][0].checked?1:0;
+  names.sort((a,b)=>rank(a)-rank(b));
+  $('#subList').innerHTML=names.map(n=>{
+    const a=m[n];
+    if(!a) return `<div class="sub none"><div class="top"><span class="nm">${esc(n)}</span><span class="pill gray">Тапсырмаған</span></div></div>`;
+    const s=a[0], late=h.due&&s.time.slice(0,10)>h.due;
+    return `<div class="sub ${s.checked?'done':'new'}" data-id="${esc(s.id)}">
+      <div class="top"><span class="nm">${esc(n)}</span>${late?'<span class="pill no">Кешікті</span>':''}<span class="pill ${s.checked?'ok':'blue'}">${s.checked?'Тексерілді':'Жаңа'}</span></div>
+      <div class="t hint">${dtf(s.time)}${a.length>1?` · ${a.length}-рет жіберді`:''}</div>
+      ${s.text?`<div class="ans">${esc(s.text)}</div>`:''}
+      ${s.files.length?`<div class="thumbs">${s.files.map((u,i)=>{const id=driveId(u);return `<a href="${esc(u)}" target="_blank" rel="noopener">${id?`<img src="https://drive.google.com/thumbnail?id=${id}&sz=w300" alt="${i+1}" onerror="this.replaceWith('Файл ${i+1}')">`:'Файл '+(i+1)}</a>`}).join('')}</div>`:''}
+      <div class="gradebox"><div class="grades">${[1,2,3,4,5,6,7,8,9,10].map(g=>`<button data-g="${g}" class="${s.grade!==''&&+s.grade===g?'on':''}">${g}</button>`).join('')}</div>
+      <input type="text" class="cm" placeholder="Пікір (оқушы көреді)" value="${esc(s.comment)}">
+      <div class="row" style="margin-top:8px"><button class="btn pri sv">Бағалау</button></div></div>
+    </div>`}).join('');
+}
+$('#subList').addEventListener('click',async e=>{
+  const card=e.target.closest('.sub[data-id]');if(!card)return;
+  const s=hwData.subs.find(x=>x.id===card.dataset.id);
+  const g=e.target.closest('[data-g]');
+  if(g){card.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b===g&&!b.classList.contains('on')));return}
+  if(e.target.closest('.sv')){
+    const on=card.querySelector('[data-g].on'), grade=on?+on.dataset.g:'', comment=card.querySelector('.cm').value.trim();
+    const b=e.target.closest('.sv');b.disabled=true;
+    try{await api.post({action:'hwGrade',id:s.id,grade,comment});s.grade=grade;s.comment=comment;s.checked=true;toast('Сақталды ✓ '+s.name);renderSubs()}catch(err){toast('Қате: '+err.message);b.disabled=false}
+  }
+});
+
 /* ===================== Навигация ===================== */
 function show(v){
   $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
-  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v||(v==='lesson'&&b.dataset.tab==='today')));
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v||(v==='lesson'&&b.dataset.tab==='today')||(v==='hwsub'&&b.dataset.tab==='hw')));
   $('#savebar').hidden=v!=='lesson';
 }
-$$('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='today')renderToday()});
+$$('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='today')renderToday();if(b.dataset.tab==='hw')loadHw()});
 $('#lessons').addEventListener('click',e=>{const b=e.target.closest('.lesson');if(b)openLesson($('#date').value,+b.dataset.n,b.dataset.c)});
 $('#xOpen').onclick=()=>openLesson($('#date').value,+$('#xLes').value,$('#xCls').value);
 $('#back').onclick=()=>{show('today');renderToday()};
@@ -527,7 +674,7 @@ window.addEventListener('online',retryPending);
 (async()=>{
   // Бір реттік баптау сілтемесі: …/#api=https://script.google.com/…/exec
   const hm=location.hash.match(/api=([^&]+)/);
-  if(hm){const u=decodeURIComponent(hm[1]);if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){cfg.url=u;store(LS.cfg,cfg);toast('Google Sheets жалғанды ✓')}history.replaceState(null,'',location.pathname)}
+  if(hm){const u=decodeURIComponent(hm[1]);if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){cfg.url=u;const km=location.hash.match(/key=([^&]+)/);if(km)cfg.key=decodeURIComponent(km[1]);store(LS.cfg,cfg);toast('Google Sheets жалғанды ✓')}history.replaceState(null,'',location.pathname)}
   const t=today();
   $('#date').value=t; $('#jTo').value=t; $('#jFrom').value=t.slice(0,8)+'01';
   fillSettings(); showPending();

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>125 HIGHSCHOOL · Үй жұмысы</title>
+<meta name="theme-color" content="#1f3a5f">
+<style>
+:root{--navy:#1f3a5f;--gold:#e8a317;--bg:#f3f5fa;--line:#e3e7ef;--ink:#1b2333;--mute:#6b7488;--ok:#1f9d55;--no:#d64545;--exc:#3d6fd6;--r:14px;--sh:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;flex:none}
+header h1{font-size:16px;margin:0;line-height:1.15}header small{opacity:.75;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn:disabled{opacity:.55}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%}
+textarea{resize:vertical;min-height:70px}
+.big{font-size:28px;letter-spacing:8px;text-align:center;font-weight:800}
+h2{margin:0 0 4px;font-size:20px}
+.hint{color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hw{border-left:6px solid var(--gold)}
+.hw.done{border-left-color:var(--ok)}
+.hw h3{margin:0;font-size:17px}
+.desc{white-space:pre-wrap;margin-top:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:#e3f6ea;color:var(--ok)}.pill.no{background:#fde8e8;color:var(--no)}.pill.wait{background:#fff4dd;color:#7a5200}.pill.blue{background:#e6eefc;color:var(--exc)}
+.grade{margin-top:10px;background:#f2fbf5;border-radius:10px;padding:10px 12px}
+.grade b{font-size:22px;color:var(--ok)}
+.panel{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.panel[hidden]{display:none}
+.pick{display:block;border:2px dashed #c9d1e0;border-radius:12px;padding:16px;text-align:center;color:var(--mute);font-weight:600;background:#fafbfd}
+.pick input{display:none}
+.prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.prev div{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#f1f3f8;display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.prev img{width:100%;height:100%;object-fit:cover}
+.prev button{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+a.mat{display:inline-block;margin-top:10px;background:#e6eefc;color:var(--exc);padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:600}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.link{background:none;border:0;color:var(--exc);font-weight:600;padding:0;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">125</div>
+  <div><h1>125 HIGHSCHOOL</h1><small>Үй жұмысы · Математикалық сауаттылық</small></div>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbw0DrhEvsnk63cGPyiHFOOT6lacOlEafwyi4UxMIRb0xBFnqYWBsotmLKaTSblmuRg/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=s=>s?s.split('-').reverse().join('.'):'';
+const dtf=iso=>{const d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2800)}
+async function get(p){const r=await fetch(API+'?'+new URLSearchParams(p));const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
+async function post(p){const r=await fetch(API,{method:'POST',body:JSON.stringify(p)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
+
+let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, my=[], files={};
+
+/* ---------- 1. Сынып коды ---------- */
+function viewCode(err){
+  $('#app').innerHTML=`<div class="card">
+    <h2>Сәлем! 👋</h2>
+    <div class="hint">Тобыңыздың 4 таңбалы кодын енгізіңіз. Кодты ментордан сұраңыз.</div>
+    <input id="code" class="big" inputmode="numeric" maxlength="6" placeholder="••••" value="${esc(code)}" style="margin-top:14px">
+    ${err?`<div class="hint" style="color:var(--no);margin-top:8px">${esc(err)}</div>`:''}
+    <button class="btn pri" id="go" style="width:100%;margin-top:12px">Кіру</button></div>`;
+  $('#go').onclick=()=>{code=$('#code').value.trim();loadClass()};
+  $('#code').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+}
+async function loadClass(){
+  if(!code)return viewCode();
+  $('#app').innerHTML='<div class="empty">Жүктелуде…</div>';
+  try{cls=await get({action:'sclass',code});ls.set('h125s_code',code)}
+  catch(e){code='';ls.set('h125s_code','');return viewCode(e.message)}
+  if(!cls.students.includes(name)){name='';}
+  name?loadMy():viewName();
+}
+
+/* ---------- 2. Аты-жөні ---------- */
+function viewName(){
+  $('#app').innerHTML=`<div class="card">
+    <h2>${esc(cls.cls)} · ${esc(cls.title)}</h2>
+    <div class="hint">Тізімнен өз атыңызды таңдаңыз</div>
+    <select id="nm" style="margin-top:12px"><option value="">— Аты-жөніңіз —</option>${cls.students.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
+    ${cls.students.length?'':'<div class="hint" style="margin-top:8px">Тізім әлі толтырылмаған. Мұғаліміңізге хабарлаңыз.</div>'}
+    <button class="btn pri" id="ok" style="width:100%;margin-top:12px">Жалғастыру</button>
+    <div style="margin-top:10px;text-align:center"><button class="link" id="chg">Басқа сынып коды</button></div></div>`;
+  $('#ok').onclick=()=>{const v=$('#nm').value;if(!v)return toast('Атыңызды таңдаңыз');name=v;ls.set('h125s_name',v);loadMy()};
+  $('#chg').onclick=()=>{code='';ls.set('h125s_code','');viewCode()};
+}
+
+/* ---------- 3. Тапсырмалар ---------- */
+async function loadMy(){
+  try{my=(await get({action:'smy',code,name})).subs}catch(e){my=[]}
+  viewList();
+}
+function viewList(){
+  const latest=id=>my.filter(s=>s.hwId===id).sort((a,b)=>a.time<b.time?1:-1)[0];
+  const graded=my.filter(s=>s.grade!==''&&s.grade!=null);
+  $('#app').innerHTML=`<div class="card">
+      <div class="row"><div style="flex:1"><h2 style="font-size:18px">${esc(name)}</h2><div class="hint">${esc(cls.cls)} · ${esc(cls.title)}</div></div>
+      <button class="btn" id="out">Шығу</button></div>
+      ${graded.length?`<div class="hint" style="margin-top:8px">Орташа балың: <b style="color:var(--ink)">${(graded.reduce((a,s)=>a+ +s.grade,0)/graded.length).toFixed(1)}</b> (${graded.length} жұмыс)</div>`:''}
+    </div>
+    ${cls.assignments.length?cls.assignments.map(h=>{
+      const s=latest(h.id), over=h.due&&h.due<todayS();
+      const status=!s?(over?'<span class="pill no">Мерзімі өтті</span>':'<span class="pill wait">Тапсырылмаған</span>')
+        :s.checked?'<span class="pill ok">Тексерілді</span>':'<span class="pill blue">✓ Жіберілді, тексерілуде</span>';
+      return `<div class="card hw ${s?'done':''}" data-id="${esc(h.id)}">
+        <div class="row"><h3 style="flex:1">${esc(h.title)}</h3>${status}</div>
+        <div class="hint">Мерзімі: ${h.due?fmt(h.due):'—'}</div>
+        ${h.desc?`<div class="desc">${esc(h.desc)}</div>`:''}
+        ${h.link?`<a class="mat" href="${esc(h.link)}" target="_blank" rel="noopener">📎 Материалды ашу</a>`:''}
+        ${s&&s.checked&&s.grade!==''?`<div class="grade">Бағаң: <b>${s.grade}</b>/10${s.comment?`<div style="margin-top:4px">💬 ${esc(s.comment)}</div>`:''}</div>`:''}
+        ${s&&s.checked&&s.grade===''&&s.comment?`<div class="grade">💬 ${esc(s.comment)}</div>`:''}
+        ${s?`<div class="hint" style="margin-top:8px">Соңғы жіберілгені: ${dtf(s.time)}</div>`:''}
+        <button class="btn ${s?'':'gold'} open" style="width:100%;margin-top:12px">${s?'Қайта жіберу':'📷 Жұмысты жіберу'}</button>
+        <div class="panel" hidden>
+          <label class="pick">📷 Суретке түсіру немесе файл таңдау<br><span class="hint">Бірнеше бет болса, бәрін таңдаңыз (8-ге дейін)</span>
+            <input type="file" accept="image/*,application/pdf" multiple></label>
+          <div class="prev"></div>
+          <textarea placeholder="Жауап немесе мұғалімге хат (міндетті емес)" style="margin-top:10px"></textarea>
+          <button class="btn pri send" style="width:100%;margin-top:10px">Жіберу</button>
+        </div></div>`}).join('')
+      :'<div class="card empty">Әзірге тапсырма жоқ 🎉</div>'}`;
+  $('#out').onclick=()=>{name='';ls.set('h125s_name','');viewName()};
+}
+
+/* ---------- Файлдар ---------- */
+function compress(file){
+  return new Promise((res,rej)=>{
+    if(file.type==='application/pdf'){
+      if(file.size>9.5e6)return rej(new Error('PDF 10 МБ-тан аспасын'));
+      const fr=new FileReader();fr.onload=()=>res({type:'application/pdf',data:String(fr.result).split(',')[1],thumb:''});fr.onerror=rej;fr.readAsDataURL(file);return;
+    }
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);const d=c.toDataURL('image/jpeg',0.82);res({type:'image/jpeg',data:d.split(',')[1],thumb:d})};
+    img.onerror=()=>rej(new Error('Суретті оқу мүмкін болмады'));img.src=url;
+  });
+}
+function renderPrev(card){
+  const id=card.dataset.id, list=files[id]||[];
+  card.querySelector('.prev').innerHTML=list.map((f,i)=>`<div>${f.thumb?`<img src="${f.thumb}">`:'PDF'}<button data-rm="${i}">✕</button></div>`).join('');
+}
+$('#app').addEventListener('click',async e=>{
+  const card=e.target.closest('.hw');if(!card)return;const id=card.dataset.id;
+  if(e.target.closest('.open')){const p=card.querySelector('.panel');p.hidden=!p.hidden;return}
+  const rm=e.target.closest('[data-rm]');if(rm){files[id].splice(+rm.dataset.rm,1);renderPrev(card);return}
+  if(e.target.closest('.send')){
+    const list=files[id]||[], text=card.querySelector('textarea').value.trim();
+    if(!list.length&&!text)return toast('Сурет немесе жауап қосыңыз');
+    const b=e.target.closest('.send');b.disabled=true;b.textContent='Жіберілуде… күте тұрыңыз';
+    try{await post({action:'submit',code,name,hwId:id,text,files:list.map(f=>({type:f.type,data:f.data}))});
+      files[id]=[];toast('Жіберілді ✓ Рақмет!');await loadMy()}
+    catch(err){toast('Қате: '+err.message);b.disabled=false;b.textContent='Қайта жіберу'}
+  }
+});
+$('#app').addEventListener('change',async e=>{
+  if(e.target.type!=='file')return;const card=e.target.closest('.hw'),id=card.dataset.id;
+  files[id]=files[id]||[];
+  for(const f of [...e.target.files]){if(files[id].length>=8){toast('Ең көбі 8 файл');break}
+    try{files[id].push(await compress(f))}catch(err){toast(err.message)}}
+  e.target.value='';renderPrev(card);
+});
+
+code?loadClass():viewCode();
+</script>
+</body>
+</html>
