@@ -355,6 +355,8 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const today=()=>ymd(new Date());
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const fmt=s=>s?s.split('-').reverse().join('.'):'';
+const phoneTel=p=>'+'+phoneWa(p);
+const phoneFmt=p=>{const d=phoneWa(p);return d.length===11?`+${d[0]} ${d.slice(1,4)} ${d.slice(4,7)} ${d.slice(7,9)} ${d.slice(9)}`:String(p)};
 const phoneWa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return d};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 
@@ -409,7 +411,7 @@ async function retryPending(){
 
 /* ===================== Бастау ===================== */
 async function loadBase(){
-  $('#mode').textContent=api.demo()?'Демо режим':'Google Sheets';
+  $('#mode').textContent=api.demo()?'⚠️ Демо — жалғанбаған':'Google Sheets';
   $('#mode').classList.toggle('live',!api.demo());
   try{
     const r=await api.init();
@@ -467,7 +469,7 @@ function renderHead(){
   const cnt=s=>cur.rows.filter(r=>r.status===s).length, un=cur.rows.filter(r=>!r.status).length;
   $('#lhead').innerHTML=`<h2>${esc(cur.cls)} · ${esc(k.title)}</h2>
     <div class="meta">${WD[parse(cur.date).getDay()]}, ${fmt(cur.date)} · ${cur.lesson}-сабақ (${TIMES[cur.lesson]}) · ${esc(k.room||'')} каб.</div>
-    <div class="meta">Ментор: <b>${esc(k.mentor||'көрсетілмеген')}</b></div>
+    <div class="meta">Ментор: <b>${esc(k.mentor||'көрсетілмеген')}</b>${k.phone?` · <a href="tel:${esc(phoneTel(k.phone))}" style="color:inherit;font-weight:600">${esc(phoneFmt(k.phone))}</a> <a href="https://wa.me/${phoneWa(k.phone)}" target="_blank" rel="noopener" style="color:#1f9d55;font-weight:700;text-decoration:none">WhatsApp</a>`:''}${k.tg?' · <span style="color:#2c6fd6;font-weight:700">Telegram ✓</span>':''}</div>
     <div class="counts"><span style="color:var(--ok)">Бар: ${cnt('Бар')}</span><span style="color:var(--no)">Жоқ: ${cnt('Жоқ')}</span><span style="color:var(--late)">Кешікті: ${cnt('Кешікті')}</span><span style="color:var(--exc)">Себепті: ${cnt('Себепті')}</span><span>Белгіленбеген: ${un}</span></div>`;
 }
 function rowHtml(r,i){
