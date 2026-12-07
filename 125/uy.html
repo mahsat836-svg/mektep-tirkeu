@@ -69,7 +69,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 async function get(p){const r=await fetch(API+'?'+new URLSearchParams(p));const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
 async function post(p){const r=await fetch(API,{method:'POST',body:JSON.stringify(p)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
 
-let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, my=[], files={};
+let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, my=[], myLevel='', files={};
 
 /* ---------- 1. Сынып коды ---------- */
 function viewCode(err){
@@ -106,9 +106,10 @@ function viewName(){
 
 /* ---------- 3. Тапсырмалар ---------- */
 async function loadMy(){
-  try{my=(await get({action:'smy',code,name})).subs}catch(e){my=[]}
+  try{const r=await get({action:'smy',code,name});my=r.subs;myLevel=r.level||''}catch(e){my=[]}
   viewList();
 }
+let hwList=[];
 function viewList(){
   const latest=id=>my.filter(s=>s.hwId===id).sort((a,b)=>a.time<b.time?1:-1)[0];
   const graded=my.filter(s=>s.grade!==''&&s.grade!=null);
@@ -117,7 +118,7 @@ function viewList(){
       <button class="btn" id="out">Шығу</button></div>
       ${graded.length?`<div class="hint" style="margin-top:8px">Орташа балың: <b style="color:var(--ink)">${(graded.reduce((a,s)=>a+ +s.grade,0)/graded.length).toFixed(1)}</b> (${graded.length} жұмыс)</div>`:''}
     </div>
-    ${cls.assignments.length?cls.assignments.map(h=>{
+    ${(hwList=cls.assignments.filter(h=>!h.level||h.level===myLevel)).length?hwList.map(h=>{
       const s=latest(h.id), over=h.due&&h.due<todayS();
       const status=!s?(over?'<span class="pill no">Мерзімі өтті</span>':'<span class="pill wait">Тапсырылмаған</span>')
         :s.checked?'<span class="pill ok">Тексерілді</span>':'<span class="pill blue">✓ Жіберілді, тексерілуде</span>';

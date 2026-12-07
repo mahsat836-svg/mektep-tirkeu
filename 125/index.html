@@ -22,7 +22,7 @@ header small{opacity:.75;font-size:12px}
 .mode{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);white-space:nowrap}
 .mode.live{background:#2f855a}
 nav{position:sticky;top:58px;z-index:19;display:flex;background:#fff;border-bottom:1px solid var(--line)}
-nav button{flex:1;border:0;background:none;padding:12px 6px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+nav button{flex:1 1 auto;border:0;background:none;padding:12px 4px;font-size:14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
 nav button.on{color:var(--navy);border-color:var(--gold)}
 main{max-width:860px;margin:0 auto;padding:14px 14px 120px}
 .view[hidden]{display:none}
@@ -128,6 +128,22 @@ textarea{width:100%;resize:vertical}
 .sub .gradebox{margin-top:10px}
 .sub .gradebox input{width:100%;margin-top:6px}
 .desc{white-space:pre-wrap;font-size:14px;margin-top:8px}
+.lv{display:inline-block;min-width:22px;text-align:center;padding:2px 7px;border-radius:7px;font-size:12px;font-weight:800;color:#fff;vertical-align:middle}
+.lvA{background:#1f9d55}.lvB{background:#d98e04}.lvC{background:#d64545}.lv0{background:#a0a8b8}
+.lv.auto{opacity:.55}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tile{background:#fff;border-radius:12px;box-shadow:var(--sh);padding:10px 6px;text-align:center}
+.tile b{display:block;font-size:22px;color:var(--navy);line-height:1.2}
+.tile span{font-size:11.5px;color:var(--mute)}
+.lvbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:8px;background:#eef1f6}
+.lvbar div{display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.risk{background:#fff4f4;border:1px solid #f6caca;border-radius:12px;padding:10px 12px;margin-top:12px}
+.risk li{margin:3px 0;font-size:14px}
+tr.grp td{background:#f3f5fa;text-align:left;font-weight:800;position:static}
+tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
+.qhist{max-height:50vh;overflow:auto;margin-top:8px}
+.qhist div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 2px;font-size:14px}
+@media print{header,nav,.savebar,.noprint,#pending{display:none!important}main{padding:0;max-width:none}.tablewrap{max-height:none;box-shadow:none;overflow:visible}body{background:#fff}.card,.tile{box-shadow:none;border:1px solid #ddd}}
 @media(max-width:520px){.jfilters{grid-template-columns:1fr 1fr}.jfilters label:first-child{grid-column:1/-1}}
 </style>
 </head>
@@ -141,7 +157,8 @@ textarea{width:100%;resize:vertical}
   <button data-tab="today" class="on">Бүгін</button>
   <button data-tab="journal">Журнал</button>
   <button data-tab="hw">Үй жұмысы</button>
-  <button data-tab="settings">Баптау</button>
+  <button data-tab="q">Сапа</button>
+  <button data-tab="settings" title="Баптау">⚙️</button>
 </nav>
 
 <main>
@@ -212,6 +229,8 @@ textarea{width:100%;resize:vertical}
       <textarea id="hwDesc" rows="3" placeholder="Не орындау керек: есеп нөмірлері, нұсқау…"></textarea>
       <label class="f">Материал сілтемесі (Google Drive, YouTube, сайт — міндетті емес)</label>
       <input type="url" id="hwLink" placeholder="https://…">
+      <label class="f">Деңгей (оқушы тек өз деңгейінің тапсырмасын көреді)</label>
+      <select id="hwLevel"><option value="">Барлық оқушыға</option><option value="A">A — жоғары деңгей</option><option value="B">B — орта деңгей</option><option value="C">C — бастапқы деңгей</option></select>
       <label class="f">Тапсыру мерзімі</label>
       <input type="date" id="hwDue">
       <div class="row" style="margin-top:12px"><button class="btn pri" id="hwCreate">📤 Жариялау</button></div>
@@ -230,6 +249,24 @@ textarea{width:100%;resize:vertical}
     <button class="btn" id="hwBack">← Артқа</button>
     <div class="card lhead" id="hwHead" style="margin-top:10px"></div>
     <div id="subList" style="margin-top:12px"></div>
+  </section>
+
+  <!-- БІЛІМ САПАСЫ -->
+  <section class="view" id="v-q" hidden>
+    <div class="card noprint">
+      <div class="jfilters">
+        <label>Сынып<select id="qCls"></select></label>
+        <label>Бастап<input type="date" id="qFrom"></label>
+        <label>Дейін<input type="date" id="qTo"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn pri" id="qLoad">Есептеу</button>
+        <button class="btn" id="qCsv">CSV</button>
+        <button class="btn" id="qPrint">🖨 Басып шығару</button>
+      </div>
+      <div class="hint" style="margin-top:8px">Сабақ пен үй жұмысының бағалары (1–10) бірге есептеледі. 5 баллдыққа аудару: 9–10 → «5», 7–8 → «4», 5–6 → «3», 1–4 → «2». <b>Сапа</b> — орташасы 7-ден жоғары оқушылар үлесі, <b>үлгерім</b> — 5-тен жоғары оқушылар үлесі. Деңгей: A ≥ 8, B 6–7.9, C &lt; 6.</div>
+    </div>
+    <div id="qOut"></div>
   </section>
 
   <!-- БАПТАУ -->
@@ -377,6 +414,7 @@ function fillSelects(){
   const opts=classes.map(c=>`<option value="${esc(c.cls)}">${esc(c.cls)} · ${esc(c.title)}</option>`).join('');
   $('#xCls').innerHTML=opts;
   $('#jCls').innerHTML='<option value="*">Барлық сыныптар (жиынтық)</option>'+opts;
+  $('#qCls').innerHTML='<option value="*">Барлық сыныптар</option>'+opts;
   $('#xLes').innerHTML=Object.keys(TIMES).map(n=>`<option value="${n}">${n}-сабақ · ${TIMES[n]}</option>`).join('');
 }
 
@@ -597,10 +635,10 @@ function renderHwList(){
   const list=hwData.assignments.filter(h=>!f||norm(h.cls)===norm(f)).sort((a,b)=>a.created<b.created?1:-1);
   if(!list.length){$('#hwList').innerHTML='<div class="empty card">Әзірге тапсырма жоқ. Жоғарыда жаңасын жариялаңыз.</div>';return}
   $('#hwList').innerHTML=list.map(h=>{
-    const m=latestSubs(h.id), done=Object.keys(m).length, total=studentsOf(h.cls).length, unchecked=Object.values(m).filter(a=>!a[0].checked).length;
+    const m=latestSubs(h.id), done=Object.keys(m).length, total=studentsOf(h.cls).filter(x=>!h.level||x.level===h.level).length, unchecked=Object.values(m).filter(a=>!a[0].checked).length;
     const over=h.due&&h.due<today();
     return `<button class="hwc" style="--c:${color(h.cls)}" data-id="${esc(h.id)}">
-      <div class="c">${esc(h.cls)} · ${esc(h.title)}</div>
+      <div class="c">${esc(h.cls)} · ${esc(h.title)} ${h.level?`<span class="lv lv${h.level}">${h.level}</span>`:''}</div>
       <div class="t">Мерзімі: ${h.due?fmt(h.due):'—'}${over?' (өтті)':''}</div>
       <div class="pills"><span class="pill ok">Тапсырды: ${done}${total?'/'+total:''}</span>${unchecked?`<span class="pill no">Тексерілмеген: ${unchecked}</span>`:''}${h.active?'':'<span class="pill gray">Жабық</span>'}</div></button>`}).join('');
 }
@@ -609,7 +647,7 @@ $('#hwReload').onclick=loadHw;
 $('#hwList').addEventListener('click',e=>{const b=e.target.closest('.hwc');if(!b)return;hwCur=hwData.assignments.find(h=>h.id===b.dataset.id);show('hwsub');renderSubs();scrollTo(0,0)});
 $('#hwBack').onclick=()=>{show('hw');renderHwList()};
 $('#hwCreate').onclick=async()=>{
-  const p={action:'hwCreate',classes:[...hwSel],title:$('#hwTitle').value.trim(),desc:$('#hwDesc').value.trim(),link:$('#hwLink').value.trim(),due:$('#hwDue').value};
+  const p={action:'hwCreate',classes:[...hwSel],title:$('#hwTitle').value.trim(),desc:$('#hwDesc').value.trim(),link:$('#hwLink').value.trim(),due:$('#hwDue').value,level:$('#hwLevel').value};
   if(!p.classes.length){toast('Сынып таңдаңыз');return} if(!p.title){toast('Тақырып жазыңыз');return}
   const b=$('#hwCreate');b.disabled=true;
   try{await api.post(p);toast('Жарияланды ✓ '+p.classes.join(', '));$('#hwTitle').value='';$('#hwDesc').value='';$('#hwLink').value='';hwSel.clear();await loadHw()}catch(e){toast('Қате: '+e.message)}
@@ -618,13 +656,13 @@ $('#hwCreate').onclick=async()=>{
 function renderSubs(){
   const h=hwCur, m=latestSubs(h.id);
   $('#hwHead').style.setProperty('--c',color(h.cls));
-  $('#hwHead').innerHTML=`<h2>${esc(h.cls)} · ${esc(h.title)}</h2>
-    <div class="meta">Мерзімі: ${h.due?fmt(h.due):'—'} · Тапсырды: ${Object.keys(m).length}/${studentsOf(h.cls).length}</div>
+  $('#hwHead').innerHTML=`<h2>${esc(h.cls)} · ${esc(h.title)} ${h.level?`<span class="lv lv${h.level}">${h.level} деңгей</span>`:''}</h2>
+    <div class="meta">Мерзімі: ${h.due?fmt(h.due):'—'} · Тапсырды: ${Object.keys(m).length}/${studentsOf(h.cls).filter(x=>!h.level||x.level===h.level).length}</div>
     ${h.desc?`<div class="desc">${esc(h.desc)}</div>`:''}
     ${h.link?`<div style="margin-top:8px"><a href="${esc(h.link)}" target="_blank" rel="noopener">📎 Материал</a></div>`:''}
     <div class="row" style="margin-top:10px"><button class="btn" id="hwToggle">${h.active?'🔒 Тапсырманы жабу':'🔓 Қайта ашу'}</button></div>`;
   $('#hwToggle').onclick=async()=>{try{await api.post({action:'hwToggle',id:h.id,active:!h.active});h.active=!h.active;renderSubs();toast(h.active?'Ашылды':'Жабылды')}catch(e){toast('Қате: '+e.message)}};
-  const names=studentsOf(h.cls).map(s=>s.name);Object.keys(m).forEach(n=>{if(!names.includes(n))names.push(n)});
+  const names=studentsOf(h.cls).filter(x=>!h.level||x.level===h.level).map(s=>s.name);Object.keys(m).forEach(n=>{if(!names.includes(n))names.push(n)});
   const rank=n=>!m[n]?2:m[n][0].checked?1:0;
   names.sort((a,b)=>rank(a)-rank(b));
   $('#subList').innerHTML=names.map(n=>{
@@ -653,13 +691,144 @@ $('#subList').addEventListener('click',async e=>{
   }
 });
 
+/* ===================== Білім сапасы ===================== */
+let qData=null, qRows=null, qTable=null;
+const LVN={A:'A — жоғары деңгей',B:'B — орта деңгей',C:'C — бастапқы деңгей','':'Деңгейі белгісіз'};
+const autoLv=a=>a==null?'':a>=8?'A':a>=6?'B':'C';
+const five=a=>a==null?'':a>=9?5:a>=7?4:a>=5?3:2;
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const f1=v=>v==null?'—':v.toFixed(1);
+const fp=v=>v==null?'—':v+'%';
+const lvTag=(l,auto)=>l?`<span class="lv lv${l}${auto?' auto':''}" title="${auto?'есептелген':'белгіленген'}">${l}</span>`:'<span class="lv lv0">—</span>';
+async function loadQ(){
+  if(api.demo()){$('#qOut').innerHTML='<div class="empty card">Білім сапасы Google Sheets жалғанғанда есептеледі</div>';return}
+  const c=$('#qCls').value, from=$('#qFrom').value, to=$('#qTo').value;
+  $('#qOut').innerHTML='<div class="empty">Есептелуде…</div>';
+  try{const [recs,hw]=await Promise.all([api.records(from,to,c==='*'?'':c),api.get({action:'hw'})]);qData={recs,hw,from,to}}
+  catch(e){$('#qOut').innerHTML=`<div class="empty card">Қате: ${esc(e.message)}</div>`;return}
+  c==='*'?renderQAll():renderQClass(c);
+}
+function statsFor(cls){
+  const recs=qData.recs.filter(r=>norm(r.cls)===norm(cls));
+  const hws=qData.hw.assignments.filter(h=>norm(h.cls)===norm(cls)&&h.created.slice(0,10)<=qData.to&&(h.due||h.created.slice(0,10))>=qData.from);
+  const st=studentsOf(cls), names=st.map(s=>s.name);
+  recs.forEach(r=>{if(!names.includes(r.name))names.push(r.name)});
+  return names.map(n=>{
+    const s=st.find(x=>x.name===n)||{level:''};
+    const mine=recs.filter(r=>r.name===n).sort((a,b)=>(a.date+a.lesson)<(b.date+b.lesson)?-1:1);
+    const lg=mine.filter(r=>r.grade!==''&&r.grade!=null).map(r=>+r.grade);
+    const counted=mine.filter(r=>r.status!=='Себепті'), present=counted.filter(r=>r.status==='Бар'||r.status==='Кешікті').length;
+    const myHw=hws.filter(h=>!h.level||h.level===s.level);
+    const subs=qData.hw.subs.filter(x=>x.name===n&&norm(x.cls)===norm(cls));
+    let done=0; const hg=[], hwRows=[];
+    myHw.forEach(h=>{const a=subs.filter(x=>x.hwId===h.id).sort((x,y)=>x.time<y.time?1:-1);
+      if(a.length){done++;const g=a[0].grade;if(g!==''&&g!=null)hg.push(+g);hwRows.push({title:h.title,due:h.due,grade:g,ok:true})}else hwRows.push({title:h.title,due:h.due,ok:false})});
+    const avg=mean(lg.concat(hg)), att=pct(present,counted.length), hp=pct(done,myHw.length);
+    const risk=[];
+    if(avg!=null&&avg<5)risk.push('орташа балы '+avg.toFixed(1));
+    if(att!=null&&att<80)risk.push('қатысуы '+att+'%');
+    if(hp!=null&&hp<50)risk.push('үй жұмысы '+hp+'%');
+    if(lg.length>=4){const h=Math.floor(lg.length/2),a1=mean(lg.slice(0,h)),a2=mean(lg.slice(h));if(a2<=a1-1.5)risk.push('бағасы төмендеп барады')}
+    return {cls,name:n,level:s.level||'',auto:autoLv(avg),la:mean(lg),ha:mean(hg),avg,five:five(avg),att,hp,done,hwN:myHw.length,mine,hwRows,risk};
+  });
+}
+function summary(rows){
+  const g=rows.filter(r=>r.avg!=null), a=rows.filter(r=>r.att!=null), h=rows.filter(r=>r.hp!=null);
+  const lv={A:0,B:0,C:0,'':0}; rows.forEach(r=>lv[r.level||r.auto]++);
+  return {n:rows.length,graded:g.length,avg:mean(g.map(r=>r.avg)),q:pct(g.filter(r=>r.avg>=7).length,g.length),u:pct(g.filter(r=>r.avg>=5).length,g.length),
+    att:a.length?Math.round(mean(a.map(r=>r.att))):null,hp:h.length?Math.round(mean(h.map(r=>r.hp))):null,lv};
+}
+function lvBar(lv,n){
+  if(!n)return'';
+  return `<div class="lvbar">${['A','B','C',''].map(k=>lv[k]?`<div class="lv${k||0}" style="width:${lv[k]/n*100}%">${k||'?'} ${lv[k]}</div>`:'').join('')}</div>`;
+}
+function renderQClass(c){
+  const rows=statsFor(c); qRows=rows; const S=summary(rows), k=clsOf(c);
+  if(!rows.length){$('#qOut').innerHTML='<div class="empty card" style="margin-top:12px">Бұл сыныпта оқушы жоқ</div>';return}
+  const groups=['A','B','C',''].map(l=>({l,list:rows.filter(r=>(r.level||r.auto)===l).sort((a,b)=>(b.avg??-1)-(a.avg??-1))})).filter(g=>g.list.length);
+  const risky=rows.filter(r=>r.risk.length);
+  const diff=rows.filter(r=>r.auto&&r.auto!==r.level);
+  qTable={name:'Білім_сапасы_'+c,head:['Сынып','Оқушы','Деңгей','Есептелген деңгей','Сабақ орташа','ҮЖ орташа','Жалпы орташа','5 баллдық','Қатысу %','ҮЖ орындау %','Назар аудару'],
+    rows:rows.map(r=>[c,r.name,r.level,r.auto,r.la==null?'':r.la.toFixed(1),r.ha==null?'':r.ha.toFixed(1),r.avg==null?'':r.avg.toFixed(1),r.five,r.att??'',r.hp??'',r.risk.join('; ')])};
+  let i=0;
+  $('#qOut').innerHTML=`<div class="card lhead" style="--c:${color(c)};margin-top:12px"><h2>${esc(c)} · ${esc(k.title||'')}</h2>
+      <div class="meta">${fmt(qData.from)} – ${fmt(qData.to)} · ${S.n} оқушы, бағаланғаны ${S.graded}</div>${lvBar(S.lv,S.n)}</div>
+    <div class="tiles">
+      <div class="tile"><b>${f1(S.avg)}</b><span>Орташа балл</span></div>
+      <div class="tile"><b>${fp(S.q)}</b><span>Білім сапасы</span></div>
+      <div class="tile"><b>${fp(S.u)}</b><span>Үлгерім</span></div>
+      <div class="tile"><b>${fp(S.att)}</b><span>Қатысу</span></div>
+      <div class="tile"><b>${fp(S.hp)}</b><span>Үй жұмысы</span></div>
+      <div class="tile"><b>${S.lv.A}/${S.lv.B}/${S.lv.C}</b><span>A / B / C</span></div>
+    </div>
+    ${risky.length?`<div class="risk"><b>⚠️ Назар аудару керек (${risky.length})</b><ul style="margin:6px 0 0;padding-left:18px">${risky.map(r=>`<li><b>${esc(r.name)}</b>: ${esc(r.risk.join(', '))}</li>`).join('')}</ul></div>`:''}
+    ${diff.length?`<div class="card noprint" style="margin-top:12px"><b>Деңгейлер</b><div class="hint">${diff.length} оқушының деңгейі белгіленбеген немесе бағасына сәйкес келмейді. Ашық түстегі әріп — жүйе есептеген деңгей.</div>
+      <button class="btn gold" id="qSaveLv" style="margin-top:8px">Есептелген деңгейді кестеге жазу (${diff.length})</button></div>`:''}
+    <div class="tablewrap"><table><thead><tr><th>№</th><th class="nm">Оқушы</th><th>Деңгей</th><th>Сабақ</th><th>ҮЖ</th><th>Орташа</th><th>«5»</th><th>Қатысу</th><th>ҮЖ %</th></tr></thead><tbody>
+    ${groups.map(g=>`<tr class="grp"><td colspan="9">${LVN[g.l]} · ${g.list.length} оқушы${g.list.some(r=>r.avg!=null)?' · орташа '+f1(mean(g.list.filter(r=>r.avg!=null).map(r=>r.avg))):''}</td></tr>`+
+      g.list.map(r=>`<tr class="click" data-n="${esc(r.name)}"><td>${++i}</td><td class="nm">${r.risk.length?'⚠️ ':''}${esc(r.name)}</td><td>${lvTag(r.level||r.auto,!r.level)}</td>
+        <td>${f1(r.la)}</td><td>${f1(r.ha)}</td><td class="g ${gcls(r.avg)}">${f1(r.avg)}</td><td><b>${r.five||'—'}</b></td><td>${fp(r.att)}</td><td>${r.hwN?r.done+'/'+r.hwN:'—'}</td></tr>`).join('')).join('')}
+    </tbody></table></div>
+    <div class="hint" style="margin-top:8px">Оқушыны басып, бағаларының толық тарихын көресіз.</div>`;
+  const sb=$('#qSaveLv'); if(sb) sb.onclick=async()=>{
+    if(!confirm(diff.length+' оқушының деңгейі есептелген деңгейге ауыстырылсын ба?'))return;
+    sb.disabled=true;
+    try{await api.post({action:'setLevels',levels:diff.map(r=>({cls:c,name:r.name,level:r.auto}))});
+      diff.forEach(r=>{const s=students.find(x=>norm(x.cls)===norm(c)&&x.name===r.name);if(s)s.level=r.auto});toast('Деңгейлер сақталды ✓');renderQClass(c)}
+    catch(e){toast('Қате: '+e.message);sb.disabled=false}};
+}
+function renderQAll(){
+  const all=[], list=classes.map(k=>{const rows=statsFor(k.cls);all.push(...rows);return {k,S:summary(rows)}}).filter(x=>x.S.n);
+  const T=summary(all);
+  qTable={name:'Білім_сапасы_барлығы',head:['Сынып','Оқушы саны','Орташа балл','Сапа %','Үлгерім %','Қатысу %','ҮЖ %','A','B','C','Белгісіз'],
+    rows:list.map(({k,S})=>[k.cls,S.n,S.avg==null?'':S.avg.toFixed(1),S.q??'',S.u??'',S.att??'',S.hp??'',S.lv.A,S.lv.B,S.lv.C,S.lv['']])};
+  $('#qOut').innerHTML=`<div class="tiles">
+      <div class="tile"><b>${f1(T.avg)}</b><span>Орташа балл</span></div>
+      <div class="tile"><b>${fp(T.q)}</b><span>Білім сапасы</span></div>
+      <div class="tile"><b>${fp(T.u)}</b><span>Үлгерім</span></div>
+      <div class="tile"><b>${fp(T.att)}</b><span>Қатысу</span></div>
+      <div class="tile"><b>${fp(T.hp)}</b><span>Үй жұмысы</span></div>
+      <div class="tile"><b>${T.n}</b><span>Оқушы</span></div></div>
+    <div class="tablewrap"><table><thead><tr><th class="nm">Сынып</th><th>Оқушы</th><th>Орташа</th><th>Сапа</th><th>Үлгерім</th><th>Қатысу</th><th>ҮЖ</th><th>A/B/C</th></tr></thead><tbody>
+    ${list.map(({k,S})=>`<tr class="click" data-c="${esc(k.cls)}"><td class="nm"><b>${esc(k.cls)}</b> ${esc(k.title)}</td><td>${S.n}</td><td class="g ${gcls(S.avg)}">${f1(S.avg)}</td><td><b>${fp(S.q)}</b></td><td>${fp(S.u)}</td><td>${fp(S.att)}</td><td>${fp(S.hp)}</td><td>${S.lv.A}/${S.lv.B}/${S.lv.C}</td></tr>`).join('')}
+    </tbody></table></div><div class="hint" style="margin-top:8px">Сыныпты басып, оқушылар бойынша толық талдауын көресіз.</div>`;
+}
+$('#qOut').addEventListener('click',e=>{
+  const tr=e.target.closest('tr.click');if(!tr)return;
+  if(tr.dataset.c){$('#qCls').value=tr.dataset.c;renderQClass(tr.dataset.c);scrollTo(0,0);return}
+  const r=qRows.find(x=>x.name===tr.dataset.n);if(r)studentDlg(r);
+});
+function studentDlg(r){
+  $('#dlgBody').innerHTML=`<h3>${esc(r.name)} ${lvTag(r.level||r.auto,!r.level)}</h3>
+    <div class="hint">${esc(r.cls)} · ${fmt(qData.from)} – ${fmt(qData.to)}</div>
+    <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+      <div class="tile"><b>${f1(r.avg)}</b><span>Орташа</span></div><div class="tile"><b>${r.five||'—'}</b><span>5 баллдық</span></div>
+      <div class="tile"><b>${fp(r.att)}</b><span>Қатысу</span></div><div class="tile"><b>${r.hwN?r.done+'/'+r.hwN:'—'}</b><span>Үй жұмысы</span></div></div>
+    ${r.risk.length?`<div class="risk">⚠️ ${esc(r.risk.join(', '))}</div>`:''}
+    <b style="display:block;margin-top:12px">Сабақтар</b>
+    <div class="qhist">${r.mine.length?r.mine.map(x=>`<div><span>${fmt(x.date)} · ${x.lesson}-сабақ</span><span>${x.status==='Жоқ'?'<span class="a">Ж</span>':x.status==='Себепті'?'<span class="e">С</span>':(x.status==='Кешікті'?'<span class="l">К</span> ':'')+(x.grade!==''&&x.grade!=null?'<b>'+x.grade+'</b>':'+')}</span></div>`).join(''):'<div><span class="hint">Жазба жоқ</span></div>'}</div>
+    <b style="display:block;margin-top:12px">Үй жұмыстары</b>
+    <div class="qhist">${r.hwRows.length?r.hwRows.map(x=>`<div><span>${esc(x.title)}</span><span>${x.ok?(x.grade!==''&&x.grade!=null?'<b>'+x.grade+'</b>':'тексерілмеген'):'<span class="a">тапсырмаған</span>'}</span></div>`).join(''):'<div><span class="hint">Тапсырма жоқ</span></div>'}</div>
+    <div class="row"><button class="btn" id="close" style="margin-left:auto">Жабу</button></div>`;
+  $('#dlg').showModal();$('#close').onclick=()=>$('#dlg').close();
+}
+$('#qLoad').onclick=loadQ;
+$('#qPrint').onclick=()=>window.print();
+$('#qCsv').onclick=()=>{
+  if(!qTable){toast('Алдымен «Есептеу» басыңыз');return}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='﻿'+[qTable.head,...qTable.rows].map(r=>r.map(q).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=qTable.name+'.csv';a.click();
+};
+
 /* ===================== Навигация ===================== */
 function show(v){
   $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v||(v==='lesson'&&b.dataset.tab==='today')||(v==='hwsub'&&b.dataset.tab==='hw')));
   $('#savebar').hidden=v!=='lesson';
 }
-$$('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='today')renderToday();if(b.dataset.tab==='hw')loadHw()});
+$$('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='today')renderToday();if(b.dataset.tab==='hw')loadHw();if(b.dataset.tab==='q'&&!qData)loadQ()});
 $('#lessons').addEventListener('click',e=>{const b=e.target.closest('.lesson');if(b)openLesson($('#date').value,+b.dataset.n,b.dataset.c)});
 $('#xOpen').onclick=()=>openLesson($('#date').value,+$('#xLes').value,$('#xCls').value);
 $('#back').onclick=()=>{show('today');renderToday()};
@@ -676,7 +845,7 @@ window.addEventListener('online',retryPending);
   const hm=location.hash.match(/api=([^&]+)/);
   if(hm){const u=decodeURIComponent(hm[1]);if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){cfg.url=u;const km=location.hash.match(/key=([^&]+)/);if(km)cfg.key=decodeURIComponent(km[1]);store(LS.cfg,cfg);toast('Google Sheets жалғанды ✓')}history.replaceState(null,'',location.pathname)}
   const t=today();
-  $('#date').value=t; $('#jTo').value=t; $('#jFrom').value=t.slice(0,8)+'01';
+  $('#date').value=t; $('#jTo').value=t; $('#jFrom').value=t.slice(0,8)+'01'; $('#qTo').value=t; $('#qFrom').value=t.slice(0,8)+'01';
   fillSettings(); showPending();
   await loadBase(); loadDay(t);
   if(pend().length&&navigator.onLine) retryPending();
