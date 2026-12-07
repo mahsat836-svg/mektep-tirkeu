@@ -278,6 +278,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
       <input type="text" id="sKey" placeholder="құпия кілт">
       <label class="f">Мұғалімнің аты-жөні (хабарламада шығады)</label>
       <input type="text" id="sTeacher">
+      <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sAutoWa" style="width:auto"> Сақтағанда менторға WhatsApp бірден ашылсын</label>
       <label class="f">Пән</label>
       <input type="text" id="sSubject">
       <div class="row" style="margin-top:14px">
@@ -301,7 +302,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
 </main>
 
 <div class="savebar" id="savebar" hidden>
-  <button class="btn pri" id="save">💾 Сақтау және менторға хабарлау</button>
+  <button class="btn pri" id="save">💾 Сақтау және менторға жіберу</button>
 </div>
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
@@ -349,7 +350,7 @@ const fmt=s=>s?s.split('-').reverse().join('.'):'';
 const phoneWa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return d};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 
-let cfg=Object.assign({url:'',key:'',teacher:'Юлдашев Қ. Ф.',subject:'Математикалық сауаттылық'},load(LS.cfg)||{});
+let cfg=Object.assign({autoWa:true,url:'',key:'',teacher:'Юлдашев Қ. Ф.',subject:'Математикалық сауаттылық'},load(LS.cfg)||{});
 let classes=BASE_CLASSES.map(c=>({...c})), students=[], dayCache={}, cur=null, lastTable=null;
 const clsOf=c=>classes.find(x=>norm(x.cls)===norm(c))||{cls:c,title:'',room:''};
 const studentsOf=c=>students.filter(s=>norm(s.cls)===norm(c));
@@ -495,13 +496,20 @@ $('#save').onclick=async()=>{
   const k=clsOf(cur.cls), absent=cur.rows.filter(r=>r.status==='Жоқ'||r.status==='Кешікті');
   const msg=absent.length?buildMsg(k,absent):'';
   const p={action:'saveLesson',date:cur.date,lesson:cur.lesson,cls:cur.cls,subject:cfg.subject,teacher:cfg.teacher,rows:cur.rows.map(r=>({...r})),message:msg};
+  // WhatsApp-ты бірден ашу (батырма басылған сәтте, сондықтан телефон бөгемейді)
+  const ph=phoneWa(k.phone), quick=absent.length&&cfg.autoWa!==false&&ph;
+  if(quick){
+    window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,'_blank');
+    api.post({action:'logNotify',date:cur.date,lesson:cur.lesson,cls:cur.cls,mentor:k.mentor||'',to:k.phone||'',names:absent.map(r=>r.name+' ('+r.status+')').join(', '),channel:'WhatsApp'}).catch(()=>{});
+  }
   btn.disabled=true; btn.textContent='Сақталуда…';
   let res;
   try{res=await api.post(p)}catch(e){store(LS.pending,pend().concat([p]));showPending();res={offline:true,err:e.message}}
-  btn.disabled=false; btn.textContent='💾 Сақтау және менторға хабарлау';
+  btn.disabled=false; btn.textContent='💾 Сақтау және менторға жіберу';
   dayCache[cur.date]=upsertLocal(dayCache[cur.date]||[],p);
   renderLesson();
   if(!absent.length){toast(res.offline?'Құрылғыда сақталды (интернет жоқ)':'Сақталды ✓ Барлығы қатысты');return}
+  if(quick){toast((res.offline?'Құрылғыда сақталды':'Сақталды ✓')+' · WhatsApp-та «Жіберу» басыңыз'+(un.length?` · ${un.length} белгіленбеген «Жоқ» болды`:''));return}
   notifyDialog(k,absent,msg,res,un.length);
 };
 
@@ -588,9 +596,9 @@ $('#jCsv').onclick=()=>{
 };
 
 /* ===================== Баптау ===================== */
-function fillSettings(){$('#sKey').value=cfg.key||'';$('#sUrl').value=cfg.url;$('#sTeacher').value=cfg.teacher;$('#sSubject').value=cfg.subject}
+function fillSettings(){$('#sAutoWa').checked=cfg.autoWa!==false;$('#sKey').value=cfg.key||'';$('#sUrl').value=cfg.url;$('#sTeacher').value=cfg.teacher;$('#sSubject').value=cfg.subject}
 $('#sSave').onclick=async()=>{
-  cfg={url:$('#sUrl').value.trim(),key:$('#sKey').value.trim(),teacher:$('#sTeacher').value.trim()||'Мұғалім',subject:$('#sSubject').value.trim()||'Математика'};
+  cfg={autoWa:$('#sAutoWa').checked,url:$('#sUrl').value.trim(),key:$('#sKey').value.trim(),teacher:$('#sTeacher').value.trim()||'Мұғалім',subject:$('#sSubject').value.trim()||'Математика'};
   if(cfg.url&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(cfg.url)){$('#sInfo').innerHTML='<div class="info warn">Сілтеме …/exec деп аяқталуы керек.</div>';return}
   store(LS.cfg,cfg); dayCache={}; await loadBase(); loadDay($('#date').value);
   $('#sInfo').innerHTML=`<div class="info ok">Сақталды ✓ ${api.demo()?'Демо режим':'Google Sheets: '+classes.length+' сынып, '+students.length+' оқушы'}</div>`;
