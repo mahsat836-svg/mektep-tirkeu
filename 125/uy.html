@@ -70,6 +70,26 @@ a.mat{display:inline-block;margin-top:10px;background:#e6eefc;color:var(--exc);p
 .tbar{position:sticky;top:58px;z-index:4;background:var(--bg);padding:8px 0}
 .prog{height:8px;border-radius:5px;background:#e3e7ef;overflow:hidden}.prog div{height:100%;background:var(--gold);transition:width .2s}
 .score{font-size:40px;font-weight:800;color:var(--navy);text-align:center}
+.lock{background:#f3f5fa;border:1px dashed #c9d1e0;border-radius:12px;padding:10px 12px;color:var(--mute)}
+body.ubt{background:#0f1a2e}body.ubt main{max-width:760px}
+.ubox{background:#131f35;color:#e6ecf5;border-radius:16px;padding:14px;border:1px solid #24324d}
+.uhead{display:flex;gap:10px;align-items:center;justify-content:space-between}.us{color:#9fb0c6;font-size:13px}
+.tm{font:800 20px/1 ui-monospace,Menlo,monospace;background:#1f2d48;border-radius:10px;padding:8px 12px;color:#ffd166}.tm.low{color:#ff6b6b}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:12px 0}
+.nav button{border:1px solid #33415c;background:#1a2741;color:#cdd6e6;border-radius:8px;padding:7px 0;font-weight:700}
+.nav button.ans{background:#2b4a7a;border-color:#3d6fd6;color:#fff}.nav button.cur{outline:2px solid #ffd166}
+.uq{background:#0f1a2e;border:1px solid #24324d;border-radius:14px;padding:14px;margin-top:8px}
+.un{color:#9fb0c6;font-size:13px;margin-bottom:6px}.ut{font-size:18px;line-height:1.5}
+.uo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;padding:12px 14px;border:1px solid #2a3a57;border-radius:12px;background:#131f35;color:#e6ecf5;font-size:17px}
+.uo .rd{width:18px;height:18px;border-radius:50%;border:2px solid #8fa0bb;flex:none}
+.uo.on{border-color:#5b8def;background:#1b2c4d}.uo.on .rd{border-color:#5b8def;background:radial-gradient(#5b8def 45%,transparent 50%)}
+.uo .lt{font-weight:800;color:#9fb0c6;width:16px}
+.uo.ok{border-color:#2fbf71;background:#123524}.uo.no{border-color:#e05252;background:#3a1717}
+.uq.rv .uo{cursor:default}
+.ubar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
+.ubar .btn{background:#1f2d48;color:#e6ecf5;border-color:#33415c}.ubar .btn.gold{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em;line-height:1.15}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
 .link{background:none;border:0;color:var(--exc);font-weight:600;padding:0;font-size:13px}
 </style>
 </head>
@@ -91,6 +111,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const fmt=s=>s?s.split('-').reverse().join('.'):'';
 const dtf=iso=>{const d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const WDK=['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
 const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2800)}
 async function get(p){const r=await fetch(API+'?'+new URLSearchParams(p));const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
@@ -99,7 +120,6 @@ async function post(p){const r=await fetch(API,{method:'POST',body:JSON.stringif
 let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, my=[], myLevel='', files={}, firsts={};
 
 /* ---------- Тест және қатемен жұмыс деректері ---------- */
-const TESTS={'last-digit-1':{title:'Санның соңғы цифры — 20 сұрақ',qs:[{"q": "7<sup>2026</sup> санының соңғы цифры", "o": ["7", "9", "1", "3"]}, {"q": "2<sup>2025</sup> санының соңғы цифры", "o": ["6", "2", "8", "4"]}, {"q": "3<sup>1000</sup> санының соңғы цифры", "o": ["3", "1", "9", "7"]}, {"q": "8<sup>47</sup> санының соңғы цифры", "o": ["4", "8", "6", "2"]}, {"q": "4<sup>2027</sup> санының соңғы цифры", "o": ["2", "4", "6", "8"]}, {"q": "9<sup>2028</sup> санының соңғы цифры", "o": ["9", "7", "3", "1"]}, {"q": "1234<sup>5678</sup> санының соңғы цифры", "o": ["6", "2", "8", "4"]}, {"q": "2023<sup>2024</sup> санының соңғы цифры", "o": ["3", "7", "1", "9"]}, {"q": "12<sup>2025</sup> + 13<sup>2025</sup> қосындысының соңғы цифры", "o": ["0", "3", "7", "5"]}, {"q": "7<sup>100</sup> − 3<sup>100</sup> айырмасының соңғы цифры", "o": ["2", "8", "4", "0"]}, {"q": "2<sup>10</sup> · 5<sup>10</sup> көбейтіндісінің соңғы цифры", "o": ["6", "5", "0", "2"]}, {"q": "3<sup>50</sup> · 7<sup>50</sup> көбейтіндісінің соңғы цифры", "o": ["3", "1", "7", "9"]}, {"q": "6<sup>100</sup> + 5<sup>100</sup> қосындысының соңғы цифры", "o": ["5", "0", "1", "6"]}, {"q": "2<sup>n</sup> саны 6 цифрымен аяқталады. n санын 4-ке бөлгендегі қалдық", "o": ["1", "2", "0", "3"]}, {"q": "7<sup>n</sup> саны 3 цифрымен аяқталады. n санын 4-ке бөлгендегі қалдық", "o": ["0", "1", "3", "2"]}, {"q": "3<sup>27</sup> санының соңғы цифры", "o": ["7", "9", "1", "3"]}, {"q": "2<sup>2025</sup> + 2<sup>2026</sup> қосындысының соңғы цифры", "o": ["0", "8", "6", "2"]}, {"q": "8<sup>2026</sup> − 2<sup>2026</sup> айырмасының соңғы цифры", "o": ["4", "0", "6", "8"]}, {"q": "1<sup>1</sup> + 2<sup>2</sup> + 3<sup>3</sup> + 4<sup>4</sup> қосындысының соңғы цифры", "o": ["0", "4", "6", "8"]}, {"q": "2027<sup>2027</sup> · 2028<sup>2028</sup> көбейтіндісінің соңғы цифры", "o": ["2", "4", "6", "8"]}]}};
 const PROBS={'last-digit-1':["5^100", "6^2025", "11^123", "2025^2026", "1996^1997", "4^2025", "4^100", "9^99", "9^2026", "2024^2025", "1999^2000", "2^13", "2^20", "2^101", "2^2026", "2^2027", "12^15", "2022^2024", "3^9", "3^2025", "3^100", "3^47", "13^2026", "2023^2023", "43^55", "7^11", "7^2025", "7^100", "7^63", "17^2026", "2027^2027", "97^97", "8^9", "8^2025", "8^100", "8^67", "18^2026", "2028^2028", "98^99", "2^2025 + 3^2025", "7^10 + 8^10", "3^100 − 2^100", "2^10 · 3^10", "7^2025 · 3^2025", "8^20 − 7^20", "2^50 + 3^50 + 7^50 + 8^50", "12^12 + 13^13 + 17^17 + 18^18", "777^777 − 333^333", "3^n саны 7-мен аяқталады: n-ді 4-ке бөлгендегі қалдық?", "7 санының 7^7 дәрежесінің соңғы цифры"]};
 const sup=t=>esc(t).replace(/\^(\w+)/g,'<sup>$1</sup>');
 function hintFor(n){
@@ -174,7 +194,7 @@ function viewList(){
       ${graded.length?`<div class="hint" style="margin-top:8px">Орташа балың: <b style="color:var(--ink)">${(graded.reduce((a,s)=>a+ +s.grade,0)/graded.length).toFixed(1)}</b> (${graded.length} жұмыс)</div>`:''}
     </div>
     ${(hwList=cls.assignments.filter(h=>!h.level||h.level===myLevel)).length?hwList.map(h=>{
-      const s=latest(h.id), over=h.due&&h.due<todayS();
+      const s=latest(h.id), isT=/^test:/.test(h.link||''), over=!isT&&h.due&&h.due<todayS();
       const status=!s?(over?'<span class="pill no">Мерзімі өтті</span>':'<span class="pill wait">Тапсырылмаған</span>')
         :s.checked?'<span class="pill ok">Тексерілді</span>':'<span class="pill blue">✓ Жіберілді, тексерілуде</span>';
       return `<div class="card hw ${s?'done':''}" data-id="${esc(h.id)}">
@@ -188,7 +208,9 @@ function viewList(){
         ${firsts[h.id]&&firsts[h.id].name===name?`<div class="champ">🏆 Тобыңда бірінші болып тапсырдың!<big>Жарайсың, сен ең мықтысың!</big></div>`
           :firsts[h.id]?`<div class="firstline">🏆 Тобыңда бірінші тапсырған: <b>${esc(firsts[h.id].name)}</b> — жарайсың, сен ең мықтысың!</div>`:''}
         ${s?`<div class="hint" style="margin-top:8px">Соңғы жіберілгені: ${dtf(s.time)}</div>`:''}
-        ${/^test:/.test(h.link||'')?(s?`<div class="hint" style="margin-top:8px">${esc(s.text||'')}</div>`:`<a class="btn gold" href="test.html" style="display:block;text-align:center;text-decoration:none;margin-top:12px">🧪 Тест бетіне өту</a><div class="hint" style="margin-top:6px">Тест «Қатемен жұмысты» мұғалім тексерген соң ашылады.</div>`)
+        ${/^test:/.test(h.link||'')?(s?`<div class="hint" style="margin-top:8px">${esc(s.text||'')}</div>`
+            :h.due&&h.due>todayS()?`<div class="lock" style="margin-top:10px">🔒 Тест <b>${fmt(h.due)}</b> (${WDK[new Date(h.due+'T00:00').getDay()]}) күні ашылады</div>`
+            :`<button class="btn gold starttest" style="width:100%;margin-top:12px">🧪 Тестті бастау</button>`)
           :/^qate:/.test(h.link||'')&&!qateNums(h).length?'':`<button class="btn ${s?'':'gold'} open" style="width:100%;margin-top:12px">${s?'Қайта жіберу':'📷 Жұмысты жіберу'}</button>`}
         <div class="panel" hidden>
           <label class="pick">📷 Суретке түсіру немесе файл таңдау<br><span class="hint">Бірнеше бет болса, бәрін таңдаңыз (8-ге дейін)</span>
@@ -214,47 +236,77 @@ function qateHtml(h){
     <div class="hint" style="margin-top:8px">Әр есепті дәптерге <b>шығару жолымен</b> қайта шығарып, суретін жібер.</div></div>`;
 }
 
-/* ---------- Тест ---------- */
-let tCur=null;
-function viewTest(h){
-  const T=TESTS[h.link.slice(5)]; if(!T){toast('Тест табылмады');return}
-  tCur={h,T,ans:Array(T.qs.length).fill(-1)};
-  $('#app').innerHTML=`<div class="card"><div class="row"><div style="flex:1"><h2 style="font-size:18px">🧪 ${esc(h.title)}</h2>
-    <div class="hint">${esc(name)} · ${T.qs.length} сұрақ · әр сұрақтың 4 жауабы, біреуі дұрыс. Тестті <b>бір рет</b> қана тапсыруға болады.</div></div></div></div>
-    <div class="tbar"><div class="prog"><div id="pg" style="width:0"></div></div><div class="hint" id="pgt" style="margin-top:4px">0 / ${T.qs.length} жауап берілді</div></div>
-    ${T.qs.map((q,i)=>`<div class="tq" data-i="${i}"><div><span class="n">${i+1}.</span> ${q.q}</div>
-      <div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${'ABCD'[j]}) ${esc(o)}</button>`).join('')}</div></div>`).join('')}
-    <button class="btn pri" id="tSend" style="width:100%;margin-top:14px;padding:14px">Тестті аяқтау және жіберу</button>
-    <div style="text-align:center;margin-top:10px"><button class="link" id="tBack">← Артқа</button></div>`;
-  scrollTo(0,0);
+/* ---------- Тест (ҰБТ форматы) ---------- */
+const LET='ABCD';
+// Мәтін: a/b → бөлшек, x^2 немесе x^{n+1} → дәреже, sqrt(x) → √x
+function mth(t){
+  let h=esc(t);
+  h=h.replace(/sqrt\(([^()]+)\)/g,'√<span style="text-decoration:overline">$1</span>');
+  h=h.replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>').replace(/\^(-?[\w.]+)/g,'<sup>$1</sup>');
+  h=h.replace(/(^|[^\w>])(-?\d+(?:[.,]\d+)?|[a-zA-Z])\/(\d+(?:[.,]\d+)?|[a-zA-Z])(?![\w])/g,'$1<span class="fr"><span>$2</span><span>$3</span></span>');
+  return h;
 }
-$('#app').addEventListener('click',async e=>{
-  if(e.target.closest('.starttest')){const id=e.target.closest('.hw').dataset.id;viewTest(hwList.find(x=>x.id===id));return}
-  if(!tCur)return;
-  const ob=e.target.closest('.opts button');
-  if(ob&&!tCur.done){const tq=ob.closest('.tq'),i=+tq.dataset.i;tCur.ans[i]=+ob.dataset.j;tq.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===ob));
-    const n=tCur.ans.filter(a=>a>=0).length;$('#pg').style.width=(n/tCur.ans.length*100)+'%';$('#pgt').textContent=n+' / '+tCur.ans.length+' жауап берілді';return}
-  if(e.target.id==='tBack'){tCur=null;viewList();return}
-  if(e.target.id==='tSend'){
-    const miss=tCur.ans.map((a,i)=>a<0?i+1:0).filter(Boolean);
-    if(miss.length&&!confirm('Жауапсыз сұрақтар: '+miss.join(', ')+'\nСонда да жіберейін бе?'))return;
-    const b=e.target;b.disabled=true;b.textContent='Тексерілуде…';
-    try{const r=await post({action:'testSubmit',code,name,hwId:tCur.h.id,answers:tCur.ans});tCur.done=true;showResult(r)}
-    catch(err){toast('Қате: '+err.message);b.disabled=false;b.textContent='Тестті аяқтау және жіберу'}
-  }
-  if(e.target.id==='tDone'){tCur=null;loadMy()}
-});
+let tCur=null, tTimer=null;
+async function viewTest(h){
+  $('#app').innerHTML='<div class="empty">Тест жүктелуде…</div>';
+  let r;try{r=await get({action:'testGet',code,name,hwId:h.id})}catch(e){toast(e.message);return viewList()}
+  if(r.done){toast('Тест тапсырылған');return viewList()}
+  const key='h125t_'+h.id+'_'+name;
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  tCur={h,qs:r.qs,ans:saved&&saved.ans&&saved.ans.length===r.qs.length?saved.ans:Array(r.qs.length).fill(-1),i:0,key,
+        end:r.minutes?(saved&&saved.end||Date.now()+r.minutes*60000):0};
+  try{localStorage.setItem(key,JSON.stringify({ans:tCur.ans,end:tCur.end}))}catch(e){}
+  document.body.classList.add('ubt');
+  renderQ();
+  clearInterval(tTimer);
+  if(tCur.end)tTimer=setInterval(()=>{const left=tCur.end-Date.now();const el=$('#tm');if(!el)return;
+    if(left<=0){clearInterval(tTimer);el.textContent='00:00';toast('Уақыт бітті — тест жіберілуде');sendTest(true);return}
+    el.textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
+    el.classList.toggle('low',left<300000)},1000);
+}
+function renderQ(){
+  const T=tCur, q=T.qs[T.i], n=T.ans.filter(a=>a>=0).length;
+  $('#app').innerHTML=`<div class="ubox">
+    <div class="uhead"><div><b>${esc(T.h.title)}</b><div class="us">${esc(name)} · ${esc(cls.cls)}</div></div>${T.end?`<div class="tm" id="tm">--:--</div>`:''}</div>
+    <div class="nav">${T.qs.map((_,i)=>`<button data-g="${i}" class="${i===T.i?'cur':''} ${T.ans[i]>=0?'ans':''}">${i+1}</button>`).join('')}</div>
+    <div class="uq"><div class="un">${T.i+1}-сұрақ / ${T.qs.length}</div><div class="ut">${mth(q.q)}</div>
+      ${q.o.map((o,j)=>`<button class="uo ${T.ans[T.i]===j?'on':''}" data-o="${j}"><span class="rd"></span><span class="lt">${LET[j]}</span><span class="ov">${mth(o)}</span></button>`).join('')}
+    </div>
+    <div class="ubar"><button class="btn" id="uPrev" ${T.i?'':'disabled'}>← Алдыңғы</button>
+      <span class="us">${n} / ${T.qs.length} белгіленді</span>
+      ${T.i<T.qs.length-1?`<button class="btn" id="uNext">Келесі →</button>`:`<button class="btn gold" id="uFin">Аяқтау</button>`}</div>
+    <button class="btn" id="uFin2" style="width:100%;margin-top:10px;background:transparent;color:#cdd6e6;border-color:#33415c">✅ Тестті аяқтау және жіберу</button>
+  </div>`;
+}
+async function sendTest(force){
+  const T=tCur; if(!T||T.sending)return;
+  const miss=T.ans.map((a,i)=>a<0?i+1:0).filter(Boolean);
+  if(!force&&!confirm((miss.length?'Белгіленбеген сұрақтар: '+miss.join(', ')+'\n':'')+'Тестті аяқтап, жіберейін бе? Қайта өзгерту мүмкін болмайды.'))return;
+  T.sending=true;clearInterval(tTimer);
+  $('#app').innerHTML='<div class="empty">Тексерілуде…</div>';
+  try{const r=await post({action:'testSubmit',code,name,hwId:T.h.id,answers:T.ans});try{localStorage.removeItem(T.key)}catch(e){}showResult(r)}
+  catch(err){T.sending=false;toast('Қате: '+err.message);renderQ()}
+}
 function showResult(r){
-  const T=tCur.T;
-  r.detail.forEach(d=>{const tq=document.querySelector(`.tq[data-i="${d.n-1}"]`);const bs=tq.querySelectorAll('button');
-    bs[d.right].classList.add('ok');if(!d.ok&&d.your>=0)bs[d.your].classList.add('no')});
-  $('#tSend').remove();$('#tBack').parentNode.remove();
-  const box=document.createElement('div');box.className='card';box.style.marginTop='14px';
-  box.innerHTML=`<div class="score">${r.right} / ${r.total}</div><div style="text-align:center;font-weight:700">Бағаң: ${r.grade} / 10</div>
-    <div class="hint" style="text-align:center;margin-top:6px">${r.right===r.total?'Барлығы дұрыс! Жарайсың, сен ең мықтысың! 🏆':'Жасылмен — дұрыс жауап, қызылмен — сенің қате жауабың. Қателеріңді қарап шық.'}</div>
-    <button class="btn gold" id="tDone" style="width:100%;margin-top:12px">Тапсырмаларға оралу</button>`;
-  $('.tbar').after(box);scrollTo(0,0);if(r.right===r.total)party();
+  const T=tCur;
+  $('#app').innerHTML=`<div class="ubox"><div class="score" style="color:#fff">${r.right} / ${r.total}</div>
+    <div style="text-align:center;font-weight:700">Бағаң: ${r.grade} / 10</div>
+    <div class="us" style="text-align:center;margin-top:6px">${r.right===r.total?'Барлығы дұрыс! Жарайсың, сен ең мықтысың! 🏆':'Жасыл — дұрыс жауап, қызыл — сенің қате жауабың.'}</div>
+    ${T.qs.map((q,i)=>{const d=r.detail[i];return `<div class="uq rv"><div class="un">${i+1}. ${d.ok?'✅':'❌'}</div><div class="ut">${mth(q.q)}</div>
+      ${q.o.map((o,j)=>`<div class="uo ${j===d.right?'ok':''} ${!d.ok&&j===d.your?'no':''}"><span class="lt">${LET[j]}</span><span class="ov">${mth(o)}</span></div>`).join('')}</div>`}).join('')}
+    <button class="btn gold" id="tDone" style="width:100%;margin-top:12px">Тапсырмаларға оралу</button></div>`;
+  scrollTo(0,0);if(r.right===r.total)party();
 }
+$('#app').addEventListener('click',e=>{
+  const st=e.target.closest('.starttest');if(st){viewTest(hwList.find(x=>x.id===st.closest('.hw').dataset.id));return}
+  if(e.target.id==='tDone'){tCur=null;document.body.classList.remove('ubt');loadMy();return}
+  if(!tCur||tCur.sending)return;
+  const o=e.target.closest('.uo[data-o]');if(o){tCur.ans[tCur.i]=+o.dataset.o;try{localStorage.setItem(tCur.key,JSON.stringify({ans:tCur.ans,end:tCur.end}))}catch(x){}renderQ();return}
+  const g=e.target.closest('[data-g]');if(g){tCur.i=+g.dataset.g;renderQ();return}
+  if(e.target.id==='uPrev'){tCur.i--;renderQ();return}
+  if(e.target.id==='uNext'){tCur.i++;renderQ();scrollTo(0,0);return}
+  if(e.target.id==='uFin'||e.target.id==='uFin2')sendTest(false);
+});
 
 /* ---------- Файлдар ---------- */
 function compress(file){

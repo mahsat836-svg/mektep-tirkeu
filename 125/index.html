@@ -244,6 +244,33 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
       <div class="row" style="margin-top:12px"><button class="btn pri" id="hwCreate">📤 Жариялау</button></div>
     </div>
     <div class="card" style="margin-top:12px">
+      <b style="font-size:16px">🧪 Жаңа тест (ҰБТ форматы · сенбі)</b>
+      <div class="hint">Тест оқушылардың үй жұмысы бетінде шығады және көрсетілген күні ашылады. Бір сұрақ — 4 жауап.</div>
+      <label class="f">Сыныптар</label>
+      <div class="chips" id="tCls"></div>
+      <label class="f">Тақырып</label>
+      <input type="text" id="tTitle" placeholder="Мысалы: Сенбілік тест №1 — Ықтималдық">
+      <div class="row" style="margin-top:4px">
+        <label class="f" style="flex:1">Күні (тест осы күні ашылады)<input type="date" id="tDate" style="width:100%"></label>
+        <label class="f" style="width:130px">Уақыты (мин)<input type="text" id="tMin" value="40" inputmode="numeric" style="width:100%"></label>
+      </div>
+      <label class="f">Сұрақтар — дұрыс жауаптың алдына <b>*</b> қойыңыз</label>
+      <textarea id="tText" rows="9" placeholder="1. Қорапта 7 көк, 4 қызыл, 9 жасыл шар бар. Кездейсоқ алынған шардың қызыл болу ықтималдығы қандай?
+A) 7/20
+*B) 1/5
+C) 9/20
+D) 4/5
+
+2. 2^10 санының соңғы цифры
+A) 2
+*B) 4
+C) 6
+D) 8"></textarea>
+      <div class="hint">Бөлшек: <code>7/20</code> · Дәреже: <code>2^10</code>, <code>2^{n+1}</code> · Түбір: <code>sqrt(16)</code></div>
+      <div id="tPrev" class="hint" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="tCheck">👁 Тексеру</button><button class="btn pri" id="tPub">📤 Тестті жариялау</button></div>
+    </div>
+    <div class="card" style="margin-top:12px">
       <b style="font-size:16px">Оқушыларға сілтеме және сынып кодтары</b>
       <div class="hint">Сілтеме мен кодты менторға жіберіңіз. Оқушы өз тобының кодымен кіреді.</div>
       <div class="row" style="margin-top:8px"><input type="text" id="stuLink" readonly style="flex:1"><button class="btn" id="stuCopy">Көшіру</button></div>
@@ -651,6 +678,7 @@ function latestSubs(hwId){const m={};hwData.subs.filter(s=>s.hwId===hwId).forEac
 function firstOf(hwId){let f=null;hwData.subs.forEach(s=>{if(s.hwId===hwId&&(!f||s.time<f.time))f=s});return f}
 const PRAISE='Жарайсың, сен ең мықтысың! 🏆 Тобыңда бірінші болып тапсырдың!';
 function renderHwForm(){
+  renderTestForm();
   $('#hwCls').innerHTML=classes.map(c=>`<button class="chip ${hwSel.has(c.cls)?'on':''}" data-c="${esc(c.cls)}">${esc(c.cls)}</button>`).join('');
   if(!$('#hwDue').value)$('#hwDue').value=addDays(today(),2);
   $('#stuLink').value=STU_URL;
@@ -734,6 +762,53 @@ $('#subList').addEventListener('click',async e=>{
     try{await api.post({action:'hwGrade',id:s.id,grade,comment});s.grade=grade;s.comment=comment;s.checked=true;toast('Сақталды ✓ '+s.name);renderSubs()}catch(err){toast('Қате: '+err.message);b.disabled=false}
   }
 });
+
+/* ===================== Тест жасау ===================== */
+let tSel=new Set();
+function nextSat(){const d=new Date();const k=(6-d.getDay()+7)%7;d.setDate(d.getDate()+k);return ymd(d)}
+function renderTestForm(){
+  $('#tCls').innerHTML=classes.map(c=>`<button class="chip ${tSel.has(c.cls)?'on':''}" data-c="${esc(c.cls)}">${esc(c.cls)}</button>`).join('')+`<button class="chip" data-all="1">Барлығы</button>`;
+  if(!$('#tDate').value)$('#tDate').value=nextSat();
+}
+$('#tCls').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.dataset.all){const all=tSel.size<classes.length;tSel=new Set(all?classes.map(c=>c.cls):[]);renderTestForm();return}
+  const c=b.dataset.c;tSel.has(c)?tSel.delete(c):tSel.add(c);b.classList.toggle('on')});
+function parseTest(t){
+  const out=[],err=[];let cur=null;
+  String(t).replace(/\r/g,'').split('\n').forEach(line=>{
+    const L=line.trim();if(!L)return;
+    const om=L.match(/^([*+]?)\s*([A-DАВСДабвгABCDabcd])\s*[).]\s*(.*)$/);
+    const qm=L.match(/^(\d+)\s*[.)]\s*(.*)$/);
+    if(om&&cur&&cur.o.length<4&&!(qm&&cur.o.length===4)){
+      const map={'А':'A','В':'B','С':'C','Д':'D','а':'A','б':'B','в':'C','г':'D'};
+      cur.o.push(om[3]);if(om[1])cur.a=cur.o.length-1;return}
+    if(qm){cur={q:qm[2],o:[],a:-1};out.push(cur);return}
+    if(cur&&!cur.o.length)cur.q+=' '+L;else if(cur&&cur.o.length)cur.o[cur.o.length-1]+=' '+L;
+  });
+  out.forEach((q,i)=>{if(q.o.length!==4)err.push((i+1)+'-сұрақта '+q.o.length+' жауап (4 болуы керек)');if(q.a<0)err.push((i+1)+'-сұрақтың дұрыс жауабы (*) белгіленбеген')});
+  return {qs:out,err};
+}
+function checkTest(){
+  const {qs,err}=parseTest($('#tText').value);
+  $('#tPrev').innerHTML=!qs.length?'<span style="color:var(--no)">Сұрақ табылмады</span>'
+    :err.length?`<span style="color:var(--no)">⚠️ ${err.map(esc).join('<br>⚠️ ')}</span>`
+    :`<span style="color:var(--ok)">✓ ${qs.length} сұрақ дайын. Дұрыс жауаптар: ${qs.map((q,i)=>(i+1)+'–'+'ABCD'[q.a]).join(', ')}</span>`;
+  return {qs,err};
+}
+$('#tCheck').onclick=checkTest;
+$('#tPub').onclick=async()=>{
+  const {qs,err}=checkTest();
+  if(!tSel.size)return toast('Сынып таңдаңыз');
+  if(!$('#tTitle').value.trim())return toast('Тақырып жазыңыз');
+  if(!qs.length||err.length)return toast('Сұрақтарды тексеріңіз');
+  const d=$('#tDate').value;
+  if(!confirm(`${[...tSel].join(', ')} сыныптарына ${qs.length} сұрақтық тест жарияланады.\nАшылатын күні: ${fmt(d)}. Жалғастырайын ба?`))return;
+  const b=$('#tPub');b.disabled=true;
+  try{const r=await api.post({action:'testSave',title:$('#tTitle').value.trim(),classes:[...tSel],date:d,minutes:+$('#tMin').value||0,questions:qs});
+    toast('Тест жарияланды ✓ '+r.count+' сұрақ');$('#tTitle').value='';$('#tText').value='';$('#tPrev').innerHTML='';tSel.clear();await loadHw()}
+  catch(e){toast('Қате: '+e.message)}
+  b.disabled=false;
+};
 
 /* ===================== Білім сапасы ===================== */
 let qData=null, qRows=null, qTable=null;

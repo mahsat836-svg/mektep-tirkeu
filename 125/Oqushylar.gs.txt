@@ -13,8 +13,8 @@
  */
 
 
-var EXTRA_ACTIONS = { stAdd: 1, stRename: 1, stDelete: 1, hwFirst: 1, testSubmit: 1, qateMy: 1, qateSet: 1, testAccess: 1 };
-var PUBLIC_ACTIONS = { hwFirst: 1, testSubmit: 1, qateMy: 1, testAccess: 1 };
+var EXTRA_ACTIONS = { stAdd: 1, stRename: 1, stDelete: 1, hwFirst: 1, testSubmit: 1, qateMy: 1, qateSet: 1, testAccess: 1, testGet: 1, testSave: 1, testQs: 1 };
+var PUBLIC_ACTIONS = { hwFirst: 1, testSubmit: 1, qateMy: 1, testAccess: 1, testGet: 1 };
 
 function extraRoute_(p) {
   p = p || {};
@@ -25,6 +25,7 @@ function extraRoute_(p) {
       if (p.action === 'hwFirst') res = hwFirst_(p);
       else if (p.action === 'qateMy') res = qateMy_(p);
       else if (p.action === 'testAccess') res = testAccess_(p);
+      else if (p.action === 'testGet') res = testGet_(p);
       else if (p.action === 'testSubmit') {
         var lk = LockService.getScriptLock(); lk.waitLock(20000);
         try { res = testSubmit_(p); } finally { lk.releaseLock(); }
@@ -37,6 +38,8 @@ function extraRoute_(p) {
         else if (p.action === 'stRename') res = stRename_(p);
         else if (p.action === 'stDelete') res = stDelete_(p);
         else if (p.action === 'qateSet') res = qateSet_(p);
+        else if (p.action === 'testSave') res = testSave_(p);
+        else if (p.action === 'testQs') res = testQs_(p);
       } finally { lock.releaseLock(); }
     }
   } catch (err) {
@@ -205,8 +208,10 @@ function testSubmit_(p) {
     link = String(hv[r][cL]); break;
   }
   if (!link || link.indexOf('test:') !== 0) throw new Error('Тест табылмады');
-  var key = TEST_KEYS[link.slice(5)];
-  if (!key) throw new Error('Тест кілті жоқ');
+  var key = testKey_(link.slice(5));
+  if (!key.length) throw new Error('Тест кілті жоқ');
+  var st0 = testState_(hwId);
+  if (st0.before) throw new Error('Тест ' + st0.date + ' күні ашылады');
   // оқушы тізімде бар ма
   var st = ex_students_(), ok = false;
   for (var i = 1; i < st.v.length; i++) if (ex_norm_(st.v[i][st.cC]) === ex_norm_(cls) && ex_clean_(st.v[i][st.cN]) === name) ok = true;
@@ -277,6 +282,7 @@ function testGate_(cls, name, src) {
   var cI = ex_col_(hh, ['ID']), cC = ex_col_(hh, ['Сынып']), cL = ex_col_(hh, ['Материал']);
   var qIds = {};
   for (var r = 1; r < hv.length; r++) if (ex_norm_(hv[r][cC]) === ex_norm_(cls) && String(hv[r][cL]) === 'qate:' + src) qIds[String(hv[r][cI])] = 1;
+  if (!Object.keys(qIds).length) return { open: true };
   var sv = ex_sheet_('Тапсырулар').getDataRange().getValues(), sh0 = sv[0];
   var sH = ex_col_(sh0, ['Тапсырма ID']), sN = ex_col_(sh0, ['Оқушы']), sT = ex_col_(sh0, ['Тексерілді']);
   var sent = false;
@@ -303,11 +309,80 @@ function testAccess_(p) {
     var link = String(hv[r][cL]);
     if (link.indexOf('test:') !== 0 || ex_norm_(hv[r][cC]) !== ex_norm_(cls)) continue;
     if (cA >= 0 && (hv[r][cA] === false || String(hv[r][cA]).toUpperCase() === 'FALSE')) continue;
-    var id = String(hv[r][cI]), t = { hwId: id, title: String(hv[r][cT]), src: link.slice(5), total: (TEST_KEYS[link.slice(5)] || []).length };
+    var id = String(hv[r][cI]), t = { hwId: id, title: String(hv[r][cT]), src: link.slice(5), total: testKey_(link.slice(5)).length };
     var due = hv[r][cD]; t.due = due instanceof Date ? Utilities.formatDate(due, 'Asia/Tashkent', 'yyyy-MM-dd') : String(due || '');
     for (var j = 1; j < sv.length; j++) if (String(sv[j][sH]) === id && ex_clean_(sv[j][sN]) === name) { t.status = 'done'; t.text = String(sv[j][sX]); t.grade = sv[j][sB]; }
     if (!t.status) { var g = testGate_(cls, name, t.src); t.status = g.open ? 'open' : 'locked'; t.reason = g.reason || ''; }
     tests.push(t);
   }
   return { ok: true, cls: cls, tests: tests };
+}
+
+/* ================= ТЕСТ СҰРАҚТАРЫ (ҰБТ форматы) ================= */
+// «Тест сұрақтары» парағы: TestID | № | Сұрақ | A | B | C | D | Жауап | Уақыт (мин)
+var TQ_HEAD = ['TestID', '№', 'Сұрақ', 'A', 'B', 'C', 'D', 'Жауап', 'Уақыт (мин)'];
+function tqSheet_() {
+  var ss = ss_(), sh = ss.getSheetByName('Тест сұрақтары');
+  if (!sh) { sh = ss.insertSheet('Тест сұрақтары'); sh.appendRow(TQ_HEAD); sh.getRange(1, 1, 1, TQ_HEAD.length).setFontWeight('bold').setBackground('#1f3a5f').setFontColor('#ffffff'); sh.setFrozenRows(1); }
+  return sh;
+}
+function tqRead_(id) {
+  var sh = ss_().getSheetByName('Тест сұрақтары'); if (!sh) return [];
+  var v = sh.getDataRange().getValues(), out = [];
+  for (var i = 1; i < v.length; i++) if (String(v[i][0]) === id)
+    out.push({ n: Number(v[i][1]), q: String(v[i][2]), o: [String(v[i][3]), String(v[i][4]), String(v[i][5]), String(v[i][6])], a: 'ABCD'.indexOf(String(v[i][7]).trim().toUpperCase()), min: Number(v[i][8]) || 0 });
+  out.sort(function (x, y) { return x.n - y.n; });
+  return out;
+}
+function testKey_(id) {
+  var q = tqRead_(id);
+  if (q.length) return q.map(function (x) { return x.a; });
+  return TEST_KEYS[id] || [];
+}
+function tz_() { return 'Asia/Tashkent'; }
+function today_() { return Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd'); }
+// Тапсырманың күні (Мерзімі) — тест сол күні ашылады
+function testState_(hwId) {
+  var hv = ex_sheet_('Тапсырмалар').getDataRange().getValues(), hh = hv[0];
+  var cI = ex_col_(hh, ['ID']), cD = ex_col_(hh, ['Мерзімі']);
+  for (var r = 1; r < hv.length; r++) if (String(hv[r][cI]) === hwId) {
+    var d = hv[r][cD]; d = d instanceof Date ? Utilities.formatDate(d, tz_(), 'yyyy-MM-dd') : String(d || '').slice(0, 10);
+    return { date: d, before: d && today_() < d };
+  }
+  return { date: '', before: false };
+}
+// Оқушыға: сұрақтар (жауапсыз)
+function testGet_(p) {
+  var cls = ex_clsByCode_(p.code), name = ex_clean_(p.name), hwId = String(p.hwId || '');
+  var acc = testAccess_(p).tests.filter(function (t) { return t.hwId === hwId; })[0];
+  if (!acc) throw new Error('Тест табылмады немесе жабық');
+  if (acc.status === 'done') return { ok: true, done: true, text: acc.text, grade: acc.grade };
+  if (acc.status === 'locked') throw new Error(acc.reason);
+  var st = testState_(hwId);
+  if (st.before) throw new Error('Тест ' + st.date + ' күні ашылады');
+  var q = tqRead_(acc.src);
+  if (!q.length) throw new Error('Тест сұрақтары енгізілмеген');
+  return { ok: true, title: acc.title, minutes: q[0].min || 0, qs: q.map(function (x) { return { q: x.q, o: x.o }; }) };
+}
+// Мұғалімге: тесттің сұрақтары (жауабымен)
+function testQs_(p) { return { ok: true, qs: tqRead_(String(p.testId || '')) }; }
+// Мұғалім: тест сақтау + сыныптарға жариялау
+function testSave_(p) {
+  var id = ex_clean_(p.testId) || ('t' + new Date().getTime().toString(36));
+  var qs = p.questions || [];
+  if (!qs.length) throw new Error('Сұрақ жоқ');
+  qs.forEach(function (x, i) {
+    if (!x.q || !x.o || x.o.length !== 4) throw new Error((i + 1) + '-сұрақта 4 жауап болуы керек');
+    if (!(x.a >= 0 && x.a <= 3)) throw new Error((i + 1) + '-сұрақтың дұрыс жауабы белгіленбеген (*)');
+  });
+  var sh = tqSheet_(), v = sh.getDataRange().getValues();
+  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === id) sh.deleteRow(i + 1);
+  var rows = qs.map(function (x, i) { return [id, i + 1, x.q, x.o[0], x.o[1], x.o[2], x.o[3], 'ABCD'[x.a], Number(p.minutes) || 0]; });
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, TQ_HEAD.length).setValues(rows);
+  var created = 0;
+  if (p.classes && p.classes.length) {
+    var r = hwCreate_({ classes: p.classes, title: p.title || 'Тест', desc: p.desc || (qs.length + ' сұрақ · ҰБТ форматы'), link: 'test:' + id, due: p.date || '', level: '' });
+    created = (r && r.created) || p.classes.length;
+  }
+  return { ok: true, testId: id, count: qs.length, created: created };
 }
