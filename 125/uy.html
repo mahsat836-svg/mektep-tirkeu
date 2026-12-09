@@ -57,6 +57,19 @@ a.mat{display:inline-block;margin-top:10px;background:#e6eefc;color:var(--exc);p
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:101;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.qbox{margin-top:10px;background:#fff8ec;border:1px solid #f3d38b;border-radius:12px;padding:10px 12px}
+.qbox h4{margin:0 0 6px;font-size:15px}
+.qi{padding:7px 0;border-top:1px dashed #ecd9a8}.qi:first-of-type{border-top:0}
+.qi b{color:var(--navy)}.qi .h{font-size:12.5px;color:#7a5200;margin-top:2px}
+.tq{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.tq .n{font-weight:800;color:var(--navy)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:700;font-size:16px;text-align:left}
+.opts button.on{border-color:var(--navy);background:#e6eefc}
+.opts button.ok{border-color:var(--ok);background:#e3f6ea}.opts button.no{border-color:var(--no);background:#fde8e8}
+.tbar{position:sticky;top:58px;z-index:4;background:var(--bg);padding:8px 0}
+.prog{height:8px;border-radius:5px;background:#e3e7ef;overflow:hidden}.prog div{height:100%;background:var(--gold);transition:width .2s}
+.score{font-size:40px;font-weight:800;color:var(--navy);text-align:center}
 .link{background:none;border:0;color:var(--exc);font-weight:600;padding:0;font-size:13px}
 </style>
 </head>
@@ -84,6 +97,23 @@ async function get(p){const r=await fetch(API+'?'+new URLSearchParams(p));const 
 async function post(p){const r=await fetch(API,{method:'POST',body:JSON.stringify(p)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
 
 let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, my=[], myLevel='', files={}, firsts={};
+
+/* ---------- Тест және қатемен жұмыс деректері ---------- */
+const TESTS={'last-digit-1':{title:'Санның соңғы цифры — 20 сұрақ',qs:[{"q": "7<sup>2026</sup> санының соңғы цифры", "o": ["7", "9", "1", "3"]}, {"q": "2<sup>2025</sup> санының соңғы цифры", "o": ["6", "2", "8", "4"]}, {"q": "3<sup>1000</sup> санының соңғы цифры", "o": ["3", "1", "9", "7"]}, {"q": "8<sup>47</sup> санының соңғы цифры", "o": ["4", "8", "6", "2"]}, {"q": "4<sup>2027</sup> санының соңғы цифры", "o": ["2", "4", "6", "8"]}, {"q": "9<sup>2028</sup> санының соңғы цифры", "o": ["9", "7", "3", "1"]}, {"q": "1234<sup>5678</sup> санының соңғы цифры", "o": ["6", "2", "8", "4"]}, {"q": "2023<sup>2024</sup> санының соңғы цифры", "o": ["3", "7", "1", "9"]}, {"q": "12<sup>2025</sup> + 13<sup>2025</sup> қосындысының соңғы цифры", "o": ["0", "3", "7", "5"]}, {"q": "7<sup>100</sup> − 3<sup>100</sup> айырмасының соңғы цифры", "o": ["2", "8", "4", "0"]}, {"q": "2<sup>10</sup> · 5<sup>10</sup> көбейтіндісінің соңғы цифры", "o": ["6", "5", "0", "2"]}, {"q": "3<sup>50</sup> · 7<sup>50</sup> көбейтіндісінің соңғы цифры", "o": ["3", "1", "7", "9"]}, {"q": "6<sup>100</sup> + 5<sup>100</sup> қосындысының соңғы цифры", "o": ["5", "0", "1", "6"]}, {"q": "2<sup>n</sup> саны 6 цифрымен аяқталады. n санын 4-ке бөлгендегі қалдық", "o": ["1", "2", "0", "3"]}, {"q": "7<sup>n</sup> саны 3 цифрымен аяқталады. n санын 4-ке бөлгендегі қалдық", "o": ["0", "1", "3", "2"]}, {"q": "3<sup>27</sup> санының соңғы цифры", "o": ["7", "9", "1", "3"]}, {"q": "2<sup>2025</sup> + 2<sup>2026</sup> қосындысының соңғы цифры", "o": ["0", "8", "6", "2"]}, {"q": "8<sup>2026</sup> − 2<sup>2026</sup> айырмасының соңғы цифры", "o": ["4", "0", "6", "8"]}, {"q": "1<sup>1</sup> + 2<sup>2</sup> + 3<sup>3</sup> + 4<sup>4</sup> қосындысының соңғы цифры", "o": ["0", "4", "6", "8"]}, {"q": "2027<sup>2027</sup> · 2028<sup>2028</sup> көбейтіндісінің соңғы цифры", "o": ["2", "4", "6", "8"]}]}};
+const PROBS={'last-digit-1':["5^100", "6^2025", "11^123", "2025^2026", "1996^1997", "4^2025", "4^100", "9^99", "9^2026", "2024^2025", "1999^2000", "2^13", "2^20", "2^101", "2^2026", "2^2027", "12^15", "2022^2024", "3^9", "3^2025", "3^100", "3^47", "13^2026", "2023^2023", "43^55", "7^11", "7^2025", "7^100", "7^63", "17^2026", "2027^2027", "97^97", "8^9", "8^2025", "8^100", "8^67", "18^2026", "2028^2028", "98^99", "2^2025 + 3^2025", "7^10 + 8^10", "3^100 − 2^100", "2^10 · 3^10", "7^2025 · 3^2025", "8^20 − 7^20", "2^50 + 3^50 + 7^50 + 8^50", "12^12 + 13^13 + 17^17 + 18^18", "777^777 − 333^333", "3^n саны 7-мен аяқталады: n-ді 4-ке бөлгендегі қалдық?", "7 санының 7^7 дәрежесінің соңғы цифры"]};
+const sup=t=>esc(t).replace(/\^(\w+)/g,'<sup>$1</sup>');
+function hintFor(n){
+  if(n<=5)return '0, 1, 5, 6 — кез келген дәрежесі өз цифрымен аяқталады.';
+  if(n<=11)return '4 және 9: тақ дәреже → 4 / 9, жұп дәреже → 6 / 1.';
+  if(n<=18)return '2 циклі: 2, 4, 8, 6. Дәреже көрсеткішін 4-ке бөл, қалдыққа қара (қалдық 0 → 4-орын).';
+  if(n<=25)return '3 циклі: 3, 9, 7, 1. Дәрежені 4-ке бөл, қалдыққа қара.';
+  if(n<=32)return '7 циклі: 7, 9, 3, 1. Дәрежені 4-ке бөл, қалдыққа қара.';
+  if(n<=39)return '8 циклі: 8, 4, 2, 6. Дәрежені 4-ке бөл, қалдыққа қара.';
+  if(n<=48)return 'Әр қосылғыштың/көбейткіштің соңғы цифрын бөлек тап, сосын амалды орында. Айырма теріс шықса — 10 қос (1 − 6 → 11 − 6 = 5). Соңында тек соңғы цифрды жаз.';
+  return 'Циклдегі орынды тап. Жауап — қалдық (0, 1, 2 немесе 3), бөлшек емес.';
+}
+const parseNums=t=>{const o=[];String(t).split(/[,;\s]+/).forEach(x=>{const m=x.match(/^(\d+)[-–](\d+)$/);if(m){for(let i=+m[1];i<=+m[2];i++)o.push(i)}else if(/^\d+$/.test(x))o.push(+x)});return o};
+let qate=[];
 
 /* ---------- Бірінші тапсырған оқушы ---------- */
 async function loadFirsts(){try{firsts=(await get({action:'hwFirst',code})).first||{}}catch(e){firsts={}}}
@@ -131,7 +161,7 @@ function viewName(){
 
 /* ---------- 3. Тапсырмалар ---------- */
 async function loadMy(){
-  try{const [r]=await Promise.all([get({action:'smy',code,name}),loadFirsts()]);my=r.subs;myLevel=r.level||''}catch(e){my=[]}
+  try{const [r,q]=await Promise.all([get({action:'smy',code,name}),get({action:'qateMy',code,name}).catch(()=>({items:[]})),loadFirsts()]);my=r.subs;myLevel=r.level||'';qate=q.items||[]}catch(e){my=[]}
   viewList();
 }
 let hwList=[];
@@ -151,13 +181,15 @@ function viewList(){
         <div class="row"><h3 style="flex:1">${esc(h.title)}</h3>${status}</div>
         <div class="hint">Мерзімі: ${h.due?fmt(h.due):'—'}</div>
         ${h.desc?`<div class="desc">${esc(h.desc)}</div>`:''}
-        ${h.link?`<a class="mat" href="${esc(h.link)}" target="_blank" rel="noopener">📎 Материалды ашу</a>`:''}
+        ${h.link&&!/^(test|qate):/.test(h.link)?`<a class="mat" href="${esc(h.link)}" target="_blank" rel="noopener">📎 Материалды ашу</a>`:''}
+        ${/^qate:/.test(h.link||'')?qateHtml(h):''}
         ${s&&s.checked&&s.grade!==''?`<div class="grade">Бағаң: <b>${s.grade}</b>/10${s.comment?`<div style="margin-top:4px">💬 ${esc(s.comment)}</div>`:''}</div>`:''}
         ${s&&s.checked&&s.grade===''&&s.comment?`<div class="grade">💬 ${esc(s.comment)}</div>`:''}
         ${firsts[h.id]&&firsts[h.id].name===name?`<div class="champ">🏆 Тобыңда бірінші болып тапсырдың!<big>Жарайсың, сен ең мықтысың!</big></div>`
           :firsts[h.id]?`<div class="firstline">🏆 Тобыңда бірінші тапсырған: <b>${esc(firsts[h.id].name)}</b> — жарайсың, сен ең мықтысың!</div>`:''}
         ${s?`<div class="hint" style="margin-top:8px">Соңғы жіберілгені: ${dtf(s.time)}</div>`:''}
-        <button class="btn ${s?'':'gold'} open" style="width:100%;margin-top:12px">${s?'Қайта жіберу':'📷 Жұмысты жіберу'}</button>
+        ${/^test:/.test(h.link||'')?(s?`<div class="hint" style="margin-top:8px">${esc(s.text||'')}</div>`:`<button class="btn gold starttest" style="width:100%;margin-top:12px">🧪 Тестті бастау (20 сұрақ)</button>`)
+          :/^qate:/.test(h.link||'')&&!qateNums(h).length?'':`<button class="btn ${s?'':'gold'} open" style="width:100%;margin-top:12px">${s?'Қайта жіберу':'📷 Жұмысты жіберу'}</button>`}
         <div class="panel" hidden>
           <label class="pick">📷 Суретке түсіру немесе файл таңдау<br><span class="hint">Бірнеше бет болса, бәрін таңдаңыз (8-ге дейін)</span>
             <input type="file" accept="image/*,application/pdf" multiple></label>
@@ -167,6 +199,61 @@ function viewList(){
         </div></div>`}).join('')
       :'<div class="card empty">Әзірге тапсырма жоқ 🎉</div>'}`;
   $('#out').onclick=()=>{name='';ls.set('h125s_name','');viewName()};
+}
+
+/* ---------- Қатемен жұмыс ---------- */
+function qateNums(h){const src=h.link.slice(5);const it=qate.find(x=>x.src===src)||qate.find(x=>!x.src);return it?parseNums(it.items):[]}
+function qateHtml(h){
+  const src=h.link.slice(5), it=qate.find(x=>x.src===src)||qate.find(x=>!x.src), P=PROBS[src]||[];
+  if(!it)return `<div class="qbox"><h4>📝 Қатемен жұмыс</h4><div class="hint">Сенің қате тізімің әлі енгізілмеген. Мұғаліміңізге хабарлас.</div></div>`;
+  const ns=parseNums(it.items);
+  if(!ns.length)return `<div class="qbox"><h4>🎉 Сенде қате жоқ!</h4><div class="hint">Жарайсың, сен ең мықтысың! Бұл тапсырманы орындаудың қажеті жоқ.</div></div>`;
+  return `<div class="qbox"><h4>📝 Қайта шығаратын есептерің: ${ns.length}</h4>
+    ${it.note?`<div class="hint" style="margin-bottom:6px">💬 ${esc(it.note)}</div>`:''}
+    ${ns.map(n=>`<div class="qi"><b>${n}.</b> ${P[n-1]?sup(P[n-1]):''}<div class="h">💡 ${esc(hintFor(n))}</div></div>`).join('')}
+    <div class="hint" style="margin-top:8px">Әр есепті дәптерге <b>шығару жолымен</b> қайта шығарып, суретін жібер.</div></div>`;
+}
+
+/* ---------- Тест ---------- */
+let tCur=null;
+function viewTest(h){
+  const T=TESTS[h.link.slice(5)]; if(!T){toast('Тест табылмады');return}
+  tCur={h,T,ans:Array(T.qs.length).fill(-1)};
+  $('#app').innerHTML=`<div class="card"><div class="row"><div style="flex:1"><h2 style="font-size:18px">🧪 ${esc(h.title)}</h2>
+    <div class="hint">${esc(name)} · ${T.qs.length} сұрақ · әр сұрақтың 4 жауабы, біреуі дұрыс. Тестті <b>бір рет</b> қана тапсыруға болады.</div></div></div></div>
+    <div class="tbar"><div class="prog"><div id="pg" style="width:0"></div></div><div class="hint" id="pgt" style="margin-top:4px">0 / ${T.qs.length} жауап берілді</div></div>
+    ${T.qs.map((q,i)=>`<div class="tq" data-i="${i}"><div><span class="n">${i+1}.</span> ${q.q}</div>
+      <div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${'ABCD'[j]}) ${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn pri" id="tSend" style="width:100%;margin-top:14px;padding:14px">Тестті аяқтау және жіберу</button>
+    <div style="text-align:center;margin-top:10px"><button class="link" id="tBack">← Артқа</button></div>`;
+  scrollTo(0,0);
+}
+$('#app').addEventListener('click',async e=>{
+  if(e.target.closest('.starttest')){const id=e.target.closest('.hw').dataset.id;viewTest(hwList.find(x=>x.id===id));return}
+  if(!tCur)return;
+  const ob=e.target.closest('.opts button');
+  if(ob&&!tCur.done){const tq=ob.closest('.tq'),i=+tq.dataset.i;tCur.ans[i]=+ob.dataset.j;tq.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===ob));
+    const n=tCur.ans.filter(a=>a>=0).length;$('#pg').style.width=(n/tCur.ans.length*100)+'%';$('#pgt').textContent=n+' / '+tCur.ans.length+' жауап берілді';return}
+  if(e.target.id==='tBack'){tCur=null;viewList();return}
+  if(e.target.id==='tSend'){
+    const miss=tCur.ans.map((a,i)=>a<0?i+1:0).filter(Boolean);
+    if(miss.length&&!confirm('Жауапсыз сұрақтар: '+miss.join(', ')+'\nСонда да жіберейін бе?'))return;
+    const b=e.target;b.disabled=true;b.textContent='Тексерілуде…';
+    try{const r=await post({action:'testSubmit',code,name,hwId:tCur.h.id,answers:tCur.ans});tCur.done=true;showResult(r)}
+    catch(err){toast('Қате: '+err.message);b.disabled=false;b.textContent='Тестті аяқтау және жіберу'}
+  }
+  if(e.target.id==='tDone'){tCur=null;loadMy()}
+});
+function showResult(r){
+  const T=tCur.T;
+  r.detail.forEach(d=>{const tq=document.querySelector(`.tq[data-i="${d.n-1}"]`);const bs=tq.querySelectorAll('button');
+    bs[d.right].classList.add('ok');if(!d.ok&&d.your>=0)bs[d.your].classList.add('no')});
+  $('#tSend').remove();$('#tBack').parentNode.remove();
+  const box=document.createElement('div');box.className='card';box.style.marginTop='14px';
+  box.innerHTML=`<div class="score">${r.right} / ${r.total}</div><div style="text-align:center;font-weight:700">Бағаң: ${r.grade} / 10</div>
+    <div class="hint" style="text-align:center;margin-top:6px">${r.right===r.total?'Барлығы дұрыс! Жарайсың, сен ең мықтысың! 🏆':'Жасылмен — дұрыс жауап, қызылмен — сенің қате жауабың. Қателеріңді қарап шық.'}</div>
+    <button class="btn gold" id="tDone" style="width:100%;margin-top:12px">Тапсырмаларға оралу</button>`;
+  $('.tbar').after(box);scrollTo(0,0);if(r.right===r.total)party();
 }
 
 /* ---------- Файлдар ---------- */

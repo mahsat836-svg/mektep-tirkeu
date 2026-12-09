@@ -13,21 +13,29 @@
  */
 
 
-var EXTRA_ACTIONS = { stAdd: 1, stRename: 1, stDelete: 1, hwFirst: 1 };
+var EXTRA_ACTIONS = { stAdd: 1, stRename: 1, stDelete: 1, hwFirst: 1, testSubmit: 1, qateMy: 1, qateSet: 1 };
+var PUBLIC_ACTIONS = { hwFirst: 1, testSubmit: 1, qateMy: 1 };
 
 function extraRoute_(p) {
   p = p || {};
   if (!EXTRA_ACTIONS[p.action]) return null;           // басқа әрекеттер — Code.gs-те
   var res;
   try {
-    if (p.action === 'hwFirst') res = hwFirst_(p);
-    else {
+    if (PUBLIC_ACTIONS[p.action]) {
+      if (p.action === 'hwFirst') res = hwFirst_(p);
+      else if (p.action === 'qateMy') res = qateMy_(p);
+      else if (p.action === 'testSubmit') {
+        var lk = LockService.getScriptLock(); lk.waitLock(20000);
+        try { res = testSubmit_(p); } finally { lk.releaseLock(); }
+      }
+    } else {
       if (String(p.key || '') !== TEACHER_KEY) throw new Error('Мұғалім кілті қате');
       var lock = LockService.getScriptLock(); lock.waitLock(20000);
       try {
         if (p.action === 'stAdd') res = stAdd_(p);
         else if (p.action === 'stRename') res = stRename_(p);
         else if (p.action === 'stDelete') res = stDelete_(p);
+        else if (p.action === 'qateSet') res = qateSet_(p);
       } finally { lock.releaseLock(); }
     }
   } catch (err) {
@@ -171,4 +179,89 @@ function hwFirst_(p) {
   var out = {};
   Object.keys(first).forEach(function (id) { out[id] = { name: first[id].name, cls: first[id].cls, time: new Date(first[id].t).toISOString() }; });
   return { ok: true, first: out };
+}
+
+/* ================= ТЕСТ (20 сұрақ, 4 жауап) ================= */
+// Жауаптар кілті тек серверде: сұрақ нөмірі бойынша дұрыс нұсқаның индексі (0–3)
+var TEST_KEYS = {
+  'last-digit-1': [1, 1, 1, 3, 1, 3, 0, 2, 3, 3, 2, 1, 2, 2, 2, 0, 2, 1, 3, 3]
+};
+function ex_clsByCode_(code) {
+  var sk = ex_sheet_('Сыныптар').getDataRange().getValues(), h = sk[0];
+  var cC = ex_col_(h, ['Сынып']), cK = ex_col_(h, ['Оқушы коды']);
+  for (var r = 1; r < sk.length; r++) if (String(sk[r][cK]).trim() === String(code).trim()) return String(sk[r][cC]);
+  throw new Error('Сынып коды қате');
+}
+function testSubmit_(p) {
+  var cls = ex_clsByCode_(p.code), name = ex_clean_(p.name), hwId = String(p.hwId || '');
+  // тапсырманы тексеру
+  var hv = ex_sheet_('Тапсырмалар').getDataRange().getValues(), hh = hv[0];
+  var cI = ex_col_(hh, ['ID']), cC = ex_col_(hh, ['Сынып']), cL = ex_col_(hh, ['Материал']), cA = ex_col_(hh, ['Ашық']);
+  var link = null;
+  for (var r = 1; r < hv.length; r++) if (String(hv[r][cI]) === hwId) {
+    if (ex_norm_(hv[r][cC]) !== ex_norm_(cls)) throw new Error('Бұл тест сенің сыныбыңа емес');
+    if (cA >= 0 && (hv[r][cA] === false || String(hv[r][cA]).toUpperCase() === 'FALSE')) throw new Error('Тест жабық');
+    link = String(hv[r][cL]); break;
+  }
+  if (!link || link.indexOf('test:') !== 0) throw new Error('Тест табылмады');
+  var key = TEST_KEYS[link.slice(5)];
+  if (!key) throw new Error('Тест кілті жоқ');
+  // оқушы тізімде бар ма
+  var st = ex_students_(), ok = false;
+  for (var i = 1; i < st.v.length; i++) if (ex_norm_(st.v[i][st.cC]) === ex_norm_(cls) && ex_clean_(st.v[i][st.cN]) === name) ok = true;
+  if (!ok) throw new Error('Оқушы табылмады');
+  // бір рет қана
+  var sh = ex_sheet_('Тапсырулар'), sv = sh.getDataRange().getValues(), sh0 = sv[0];
+  var sH = ex_col_(sh0, ['Тапсырма ID']), sN = ex_col_(sh0, ['Оқушы']);
+  for (var j = 1; j < sv.length; j++) if (String(sv[j][sH]) === hwId && ex_clean_(sv[j][sN]) === name) throw new Error('Тестті бір рет қана тапсыруға болады');
+  // тексеру
+  var ans = p.answers || [], right = 0, wrong = [], detail = [];
+  for (var k = 0; k < key.length; k++) {
+    var a = ans[k] === '' || ans[k] == null ? -1 : Number(ans[k]);
+    var good = a === key[k]; if (good) right++; else wrong.push(k + 1);
+    detail.push({ n: k + 1, your: a, right: key[k], ok: good });
+  }
+  var grade = Math.max(1, Math.round(right * 10 / key.length));
+  var text = 'Тест: ' + right + '/' + key.length + (wrong.length ? ' · Қате: ' + wrong.join(', ') : ' · Қатесіз!');
+  var comment = right === key.length ? 'Барлығы дұрыс! Жарайсың, сен ең мықтысың! 🏆' : 'Дұрыс: ' + right + '/' + key.length + '. Қате сұрақтарды қайта қара.';
+  var row = []; for (var c = 0; c < sh0.length; c++) row.push('');
+  var put = function (names, val) { var ix = ex_col_(sh0, names); if (ix >= 0) row[ix] = val; };
+  var id = 'T' + new Date().getTime().toString(36);
+  row[0] = id; put(['Уақыт'], new Date()); put(['Тапсырма ID'], hwId); put(['Сынып'], cls); put(['Оқушы'], name);
+  put(['Оқушы жауабы'], text); put(['Балл'], grade); put(['Мұғалім пікірі'], comment); put(['Тексерілді'], new Date());
+  sh.appendRow(row);
+  return { ok: true, right: right, total: key.length, grade: grade, detail: detail };
+}
+
+/* ================= ҚАТЕМЕН ЖҰМЫС ================= */
+var QATE_HEAD = ['Сынып', 'Оқушы', 'Тапсырма', 'Қате есептер', 'Ескерту', 'Жаңартылды'];
+function qateSheet_() {
+  var ss = ss_(), sh = ss.getSheetByName('Қатемен жұмыс');
+  if (!sh) { sh = ss.insertSheet('Қатемен жұмыс'); sh.appendRow(QATE_HEAD); sh.getRange(1, 1, 1, QATE_HEAD.length).setFontWeight('bold').setBackground('#1f3a5f').setFontColor('#ffffff'); sh.setFrozenRows(1); }
+  return sh;
+}
+// Мұғалім: тізімді жазу / жаңарту (Сынып + Оқушы + Тапсырма бойынша)
+function qateSet_(p) {
+  var sh = qateSheet_(), v = sh.getDataRange().getValues(), n = 0;
+  (p.rows || []).forEach(function (r) {
+    var cls = ex_clean_(r.cls), name = ex_clean_(r.name), src = ex_clean_(r.src || '');
+    var found = -1;
+    for (var i = 1; i < v.length; i++) if (ex_norm_(v[i][0]) === ex_norm_(cls) && ex_clean_(v[i][1]) === name && ex_clean_(v[i][2]) === src) { found = i; break; }
+    var row = [cls, name, src, String(r.items || ''), String(r.note || ''), new Date()];
+    if (found > 0) { sh.getRange(found + 1, 1, 1, 6).setValues([row]); v[found] = row; }
+    else { sh.appendRow(row); v.push(row); }
+    n++;
+  });
+  return { ok: true, saved: n };
+}
+// Оқушы: өз қателерінің тізімі
+function qateMy_(p) {
+  var cls = ex_clsByCode_(p.code), name = ex_clean_(p.name), out = [];
+  var sh = ss_().getSheetByName('Қатемен жұмыс');
+  if (sh) {
+    var v = sh.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) if (ex_norm_(v[i][0]) === ex_norm_(cls) && ex_clean_(v[i][1]) === name)
+      out.push({ src: String(v[i][2]), items: String(v[i][3]), note: String(v[i][4]) });
+  }
+  return { ok: true, items: out };
 }
