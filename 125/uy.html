@@ -188,7 +188,7 @@ function viewList(){
         ${firsts[h.id]&&firsts[h.id].name===name?`<div class="champ">🏆 Тобыңда бірінші болып тапсырдың!<big>Жарайсың, сен ең мықтысың!</big></div>`
           :firsts[h.id]?`<div class="firstline">🏆 Тобыңда бірінші тапсырған: <b>${esc(firsts[h.id].name)}</b> — жарайсың, сен ең мықтысың!</div>`:''}
         ${s?`<div class="hint" style="margin-top:8px">Соңғы жіберілгені: ${dtf(s.time)}</div>`:''}
-        ${/^test:/.test(h.link||'')?(s?`<div class="hint" style="margin-top:8px">${esc(s.text||'')}</div>`:`<button class="btn gold starttest" style="width:100%;margin-top:12px">🧪 Тестті бастау (20 сұрақ)</button>`)
+        ${/^test:/.test(h.link||'')?(s?`<div class="hint" style="margin-top:8px">${esc(s.text||'')}</div>`:`<a class="btn gold" href="test.html" style="display:block;text-align:center;text-decoration:none;margin-top:12px">🧪 Тест бетіне өту</a><div class="hint" style="margin-top:6px">Тест «Қатемен жұмысты» мұғалім тексерген соң ашылады.</div>`)
           :/^qate:/.test(h.link||'')&&!qateNums(h).length?'':`<button class="btn ${s?'':'gold'} open" style="width:100%;margin-top:12px">${s?'Қайта жіберу':'📷 Жұмысты жіберу'}</button>`}
         <div class="panel" hidden>
           <label class="pick">📷 Суретке түсіру немесе файл таңдау<br><span class="hint">Бірнеше бет болса, бәрін таңдаңыз (8-ге дейін)</span>
@@ -202,10 +202,10 @@ function viewList(){
 }
 
 /* ---------- Қатемен жұмыс ---------- */
-function qateNums(h){const src=h.link.slice(5);const it=qate.find(x=>x.src===src)||qate.find(x=>!x.src);return it?parseNums(it.items):[]}
+function qateNums(h){const src=h.link.slice(5);const it=qate.find(x=>x.src===src)||qate.find(x=>!x.src);return it?parseNums(it.items):[0]}
 function qateHtml(h){
   const src=h.link.slice(5), it=qate.find(x=>x.src===src)||qate.find(x=>!x.src), P=PROBS[src]||[];
-  if(!it)return `<div class="qbox"><h4>📝 Қатемен жұмыс</h4><div class="hint">Сенің қате тізімің әлі енгізілмеген. Мұғаліміңізге хабарлас.</div></div>`;
+  if(!it)return `<div class="qbox"><h4>📝 Қатемен жұмыс</h4><div class="hint">Сен үй жұмысын тапсырмағансың, сондықтан <b>50 есептің бәрін</b> дәптерге шығару жолымен шығарып, суретін жібер.</div></div>`;
   const ns=parseNums(it.items);
   if(!ns.length)return `<div class="qbox"><h4>🎉 Сенде қате жоқ!</h4><div class="hint">Жарайсың, сен ең мықтысың! Бұл тапсырманы орындаудың қажеті жоқ.</div></div>`;
   return `<div class="qbox"><h4>📝 Қайта шығаратын есептерің: ${ns.length}</h4>

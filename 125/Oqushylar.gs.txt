@@ -13,8 +13,8 @@
  */
 
 
-var EXTRA_ACTIONS = { stAdd: 1, stRename: 1, stDelete: 1, hwFirst: 1, testSubmit: 1, qateMy: 1, qateSet: 1 };
-var PUBLIC_ACTIONS = { hwFirst: 1, testSubmit: 1, qateMy: 1 };
+var EXTRA_ACTIONS = { stAdd: 1, stRename: 1, stDelete: 1, hwFirst: 1, testSubmit: 1, qateMy: 1, qateSet: 1, testAccess: 1 };
+var PUBLIC_ACTIONS = { hwFirst: 1, testSubmit: 1, qateMy: 1, testAccess: 1 };
 
 function extraRoute_(p) {
   p = p || {};
@@ -24,6 +24,7 @@ function extraRoute_(p) {
     if (PUBLIC_ACTIONS[p.action]) {
       if (p.action === 'hwFirst') res = hwFirst_(p);
       else if (p.action === 'qateMy') res = qateMy_(p);
+      else if (p.action === 'testAccess') res = testAccess_(p);
       else if (p.action === 'testSubmit') {
         var lk = LockService.getScriptLock(); lk.waitLock(20000);
         try { res = testSubmit_(p); } finally { lk.releaseLock(); }
@@ -210,6 +211,8 @@ function testSubmit_(p) {
   var st = ex_students_(), ok = false;
   for (var i = 1; i < st.v.length; i++) if (ex_norm_(st.v[i][st.cC]) === ex_norm_(cls) && ex_clean_(st.v[i][st.cN]) === name) ok = true;
   if (!ok) throw new Error('Оқушы табылмады');
+  var g = testGate_(cls, name, link.slice(5));
+  if (!g.open) throw new Error(g.reason);
   // бір рет қана
   var sh = ex_sheet_('Тапсырулар'), sv = sh.getDataRange().getValues(), sh0 = sv[0];
   var sH = ex_col_(sh0, ['Тапсырма ID']), sN = ex_col_(sh0, ['Оқушы']);
@@ -264,4 +267,47 @@ function qateMy_(p) {
       out.push({ src: String(v[i][2]), items: String(v[i][3]), note: String(v[i][4]) });
   }
   return { ok: true, items: out };
+}
+
+/* ================= ТЕСТКЕ РҰҚСАТ ================= */
+// Ереже: «Қатемен жұмыс» (qate:<src>) тапсырмасын жіберіп, мұғалім ТЕКСЕРГЕН соң ғана тест ашылады.
+// Қате тізімі бос оқушыға (қатесі жоқ) тест бірден ашық.
+function testGate_(cls, name, src) {
+  var hv = ex_sheet_('Тапсырмалар').getDataRange().getValues(), hh = hv[0];
+  var cI = ex_col_(hh, ['ID']), cC = ex_col_(hh, ['Сынып']), cL = ex_col_(hh, ['Материал']);
+  var qIds = {};
+  for (var r = 1; r < hv.length; r++) if (ex_norm_(hv[r][cC]) === ex_norm_(cls) && String(hv[r][cL]) === 'qate:' + src) qIds[String(hv[r][cI])] = 1;
+  var sv = ex_sheet_('Тапсырулар').getDataRange().getValues(), sh0 = sv[0];
+  var sH = ex_col_(sh0, ['Тапсырма ID']), sN = ex_col_(sh0, ['Оқушы']), sT = ex_col_(sh0, ['Тексерілді']);
+  var sent = false;
+  for (var j = 1; j < sv.length; j++) if (qIds[String(sv[j][sH])] && ex_clean_(sv[j][sN]) === name) {
+    sent = true; if (sT >= 0 && String(sv[j][sT]).trim() !== '') return { open: true };
+  }
+  var q = ss_().getSheetByName('Қатемен жұмыс');
+  if (q) {
+    var v = q.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) if (ex_norm_(v[i][0]) === ex_norm_(cls) && ex_clean_(v[i][1]) === name && ex_clean_(v[i][2]) === src && String(v[i][3]).trim() === '')
+      return { open: true };
+  }
+  if (sent) return { open: false, reason: 'Қатемен жұмысың тексерілуде. Мұғалім тексерген соң тест ашылады.' };
+  return { open: false, reason: 'Алдымен «Қатемен жұмыс» тапсырмасын орындап жібер. Мұғалім тексерген соң тест ашылады.' };
+}
+function testAccess_(p) {
+  var cls = ex_clsByCode_(p.code), name = ex_clean_(p.name);
+  var hv = ex_sheet_('Тапсырмалар').getDataRange().getValues(), hh = hv[0];
+  var cI = ex_col_(hh, ['ID']), cC = ex_col_(hh, ['Сынып']), cT = ex_col_(hh, ['Тақырып']), cL = ex_col_(hh, ['Материал']), cA = ex_col_(hh, ['Ашық']), cD = ex_col_(hh, ['Мерзімі']);
+  var sv = ex_sheet_('Тапсырулар').getDataRange().getValues(), sh0 = sv[0];
+  var sH = ex_col_(sh0, ['Тапсырма ID']), sN = ex_col_(sh0, ['Оқушы']), sX = ex_col_(sh0, ['Оқушы жауабы']), sB = ex_col_(sh0, ['Балл']);
+  var tests = [];
+  for (var r = 1; r < hv.length; r++) {
+    var link = String(hv[r][cL]);
+    if (link.indexOf('test:') !== 0 || ex_norm_(hv[r][cC]) !== ex_norm_(cls)) continue;
+    if (cA >= 0 && (hv[r][cA] === false || String(hv[r][cA]).toUpperCase() === 'FALSE')) continue;
+    var id = String(hv[r][cI]), t = { hwId: id, title: String(hv[r][cT]), src: link.slice(5), total: (TEST_KEYS[link.slice(5)] || []).length };
+    var due = hv[r][cD]; t.due = due instanceof Date ? Utilities.formatDate(due, 'Asia/Tashkent', 'yyyy-MM-dd') : String(due || '');
+    for (var j = 1; j < sv.length; j++) if (String(sv[j][sH]) === id && ex_clean_(sv[j][sN]) === name) { t.status = 'done'; t.text = String(sv[j][sX]); t.grade = sv[j][sB]; }
+    if (!t.status) { var g = testGate_(cls, name, t.src); t.status = g.open ? 'open' : 'locked'; t.reason = g.reason || ''; }
+    tests.push(t);
+  }
+  return { ok: true, cls: cls, tests: tests };
 }

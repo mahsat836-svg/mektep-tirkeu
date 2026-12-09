@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>125 HIGHSCHOOL · Үй жұмысы</title>
+<meta name="theme-color" content="#1f3a5f">
+<style>
+:root{--navy:#1f3a5f;--gold:#e8a317;--bg:#f3f5fa;--line:#e3e7ef;--ink:#1b2333;--mute:#6b7488;--ok:#1f9d55;--no:#d64545;--exc:#3d6fd6;--r:14px;--sh:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;flex:none}
+header h1{font-size:16px;margin:0;line-height:1.15}header small{opacity:.75;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn:disabled{opacity:.55}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%}
+textarea{resize:vertical;min-height:70px}
+.big{font-size:28px;letter-spacing:8px;text-align:center;font-weight:800}
+h2{margin:0 0 4px;font-size:20px}
+.hint{color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hw{border-left:6px solid var(--gold)}
+.hw.done{border-left-color:var(--ok)}
+.hw h3{margin:0;font-size:17px}
+.desc{white-space:pre-wrap;margin-top:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:#e3f6ea;color:var(--ok)}.pill.no{background:#fde8e8;color:var(--no)}.pill.wait{background:#fff4dd;color:#7a5200}.pill.blue{background:#e6eefc;color:var(--exc)}
+.grade{margin-top:10px;background:#f2fbf5;border-radius:10px;padding:10px 12px}
+.grade b{font-size:22px;color:var(--ok)}
+.panel{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.panel[hidden]{display:none}
+.pick{display:block;border:2px dashed #c9d1e0;border-radius:12px;padding:16px;text-align:center;color:var(--mute);font-weight:600;background:#fafbfd}
+.pick input{display:none}
+.prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.prev div{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#f1f3f8;display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.prev img{width:100%;height:100%;object-fit:cover}
+.prev button{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+a.mat{display:inline-block;margin-top:10px;background:#e6eefc;color:var(--exc);padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:600}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.champ{margin-top:10px;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,#fff3c4,#ffd76a);color:#5a3a00;font-weight:700;text-align:center}
+.champ big{display:block;font-size:19px;margin-top:2px}
+.firstline{margin-top:8px;font-size:13px;color:#7a5200;background:#fff8e6;border-radius:9px;padding:6px 10px}
+#party{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(15,25,40,.55);padding:20px}
+#party[hidden]{display:none}
+#party .box{background:#fff;border-radius:20px;padding:26px 20px;text-align:center;max-width:380px;width:100%;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+#party .cup{font-size:72px;line-height:1}
+#party h2{font-size:24px;margin:10px 0 6px;color:#1f3a5f}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.cf{position:fixed;top:-12px;width:10px;height:14px;z-index:101;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.qbox{margin-top:10px;background:#fff8ec;border:1px solid #f3d38b;border-radius:12px;padding:10px 12px}
+.qbox h4{margin:0 0 6px;font-size:15px}
+.qi{padding:7px 0;border-top:1px dashed #ecd9a8}.qi:first-of-type{border-top:0}
+.qi b{color:var(--navy)}.qi .h{font-size:12.5px;color:#7a5200;margin-top:2px}
+.tq{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.tq .n{font-weight:800;color:var(--navy)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:700;font-size:16px;text-align:left}
+.opts button.on{border-color:var(--navy);background:#e6eefc}
+.opts button.ok{border-color:var(--ok);background:#e3f6ea}.opts button.no{border-color:var(--no);background:#fde8e8}
+.tbar{position:sticky;top:58px;z-index:4;background:var(--bg);padding:8px 0}
+.prog{height:8px;border-radius:5px;background:#e3e7ef;overflow:hidden}.prog div{height:100%;background:var(--gold);transition:width .2s}
+.score{font-size:40px;font-weight:800;color:var(--navy);text-align:center}
+.link{background:none;border:0;color:var(--exc);font-weight:600;padding:0;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">125</div>
+  <div><h1>125 HIGHSCHOOL</h1><small>Тест · Математикалық сауаттылық</small></div>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<style>
+.ans{display:grid;grid-template-columns:42px repeat(4,1fr);gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ans:first-child{border-top:0}
+.ans .n{font-weight:800;color:var(--navy);text-align:right;padding-right:4px}
+.ans button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-weight:800;font-size:16px}
+.ans button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.ans button.ok{border-color:var(--ok);background:#e3f6ea;color:var(--ok)}
+.ans button.no{border-color:var(--no);background:#fde8e8;color:var(--no)}
+.tbar{position:sticky;top:58px;z-index:4;background:var(--bg);padding:8px 0}
+.prog{height:8px;border-radius:5px;background:#e3e7ef;overflow:hidden}.prog div{height:100%;background:var(--gold);transition:width .2s}
+.score{font-size:42px;font-weight:800;color:var(--navy);text-align:center}
+.lock{background:#f3f5fa;border:1px dashed #c9d1e0;border-radius:12px;padding:12px;margin-top:10px;color:var(--mute)}
+.done{background:#f2fbf5;border-radius:12px;padding:12px;margin-top:10px}
+</style>
+<script>
+const API='https://script.google.com/macros/s/AKfycbw0DrhEvsnk63cGPyiHFOOT6lacOlEafwyi4UxMIRb0xBFnqYWBsotmLKaTSblmuRg/exec';
+const PDFS={'last-digit-1':'test-songy-cifr.pdf'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=s=>s?String(s).slice(0,10).split('-').reverse().join('.'):'';
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2800)}
+async function get(p){const r=await fetch(API+'?'+new URLSearchParams(p));const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
+async function post(p){const r=await fetch(API,{method:'POST',body:JSON.stringify(p)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
+const L='ABCD';
+let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, tests=[], cur=null;
+
+function viewCode(err){
+  $('#app').innerHTML=`<div class="card"><h2>🧪 Тест</h2>
+    <div class="hint">Тобыңның 4 таңбалы кодын енгіз (үй жұмысы сайтындағы код).</div>
+    <input id="code" class="big" inputmode="numeric" maxlength="6" placeholder="••••" value="${esc(code)}" style="margin-top:14px">
+    ${err?`<div class="hint" style="color:var(--no);margin-top:8px">${esc(err)}</div>`:''}
+    <button class="btn pri" id="go" style="width:100%;margin-top:12px">Кіру</button></div>`;
+  $('#go').onclick=()=>{code=$('#code').value.trim();loadClass()};
+  $('#code').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+}
+async function loadClass(){
+  if(!code)return viewCode();
+  $('#app').innerHTML='<div class="empty">Жүктелуде…</div>';
+  try{cls=await get({action:'sclass',code});ls.set('h125s_code',code)}
+  catch(e){code='';ls.set('h125s_code','');return viewCode(e.message)}
+  if(!cls.students.includes(name))name='';
+  name?loadTests():viewName();
+}
+function viewName(){
+  $('#app').innerHTML=`<div class="card"><h2>${esc(cls.cls)} · ${esc(cls.title)}</h2>
+    <div class="hint">Тізімнен өз атыңды таңда</div>
+    <select id="nm" style="margin-top:12px"><option value="">— Аты-жөнің —</option>${cls.students.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
+    <button class="btn pri" id="ok" style="width:100%;margin-top:12px">Жалғастыру</button>
+    <div style="margin-top:10px;text-align:center"><button class="link" id="chg">Басқа сынып коды</button></div></div>`;
+  $('#ok').onclick=()=>{const v=$('#nm').value;if(!v)return toast('Атыңды таңда');name=v;ls.set('h125s_name',v);loadTests()};
+  $('#chg').onclick=()=>{code='';ls.set('h125s_code','');viewCode()};
+}
+async function loadTests(){
+  $('#app').innerHTML='<div class="empty">Жүктелуде…</div>';
+  try{tests=(await get({action:'testAccess',code,name})).tests}catch(e){$('#app').innerHTML=`<div class="card empty">Қате: ${esc(e.message)}</div>`;return}
+  $('#app').innerHTML=`<div class="card"><div class="row"><div style="flex:1"><h2 style="font-size:18px">${esc(name)}</h2><div class="hint">${esc(cls.cls)} · ${esc(cls.title)}</div></div>
+      <button class="btn" id="out">Шығу</button></div></div>
+    ${tests.length?tests.map((t,i)=>`<div class="card hw ${t.status==='done'?'done':''}">
+      <h3>${esc(t.title)}</h3><div class="hint">${t.total} сұрақ · Мерзімі: ${fmt(t.due)||'—'}</div>
+      ${t.status==='locked'?`<div class="lock">🔒 ${esc(t.reason)}<div style="margin-top:8px"><a class="mat" href="uy.html">📚 Үй жұмысы сайтына өту</a></div></div>`
+       :t.status==='done'?`<div class="done">✅ Тапсырылды · Бағаң: <b>${esc(t.grade)}</b>/10<div class="hint" style="margin-top:4px">${esc(t.text)}</div></div>`
+       :`<div class="hint" style="margin-top:8px">Тест ашық! Мұғалім жіберген PDF-тегі сұрақтарды шығар да, жауаптарыңды осында белгіле.</div>
+         ${PDFS[t.src]?`<a class="mat" href="${PDFS[t.src]}" target="_blank" rel="noopener">📄 Тест (PDF)</a>`:''}
+         <button class="btn gold" data-i="${i}" style="width:100%;margin-top:12px">✍️ Жауап парағын ашу</button>`}
+    </div>`).join(''):'<div class="card empty">Әзірге тест жоқ</div>'}
+    <div style="text-align:center"><a class="link" href="uy.html">← Үй жұмысы сайты</a></div>`;
+  $('#out').onclick=()=>{name='';ls.set('h125s_name','');viewName()};
+  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>viewSheet(tests[+b.dataset.i]));
+}
+function viewSheet(t){
+  cur={t,ans:Array(t.total).fill(-1),done:false};
+  $('#app').innerHTML=`<div class="card"><h2 style="font-size:18px">✍️ ${esc(t.title)}</h2>
+    <div class="hint">${esc(name)} · PDF-тегі әр сұрақтың дұрыс жауабының әрпін (A, B, C, D) белгіле. Тестті <b>бір рет</b> қана жіберуге болады.</div>
+    ${PDFS[t.src]?`<a class="mat" href="${PDFS[t.src]}" target="_blank" rel="noopener">📄 Тестті ашу (PDF)</a>`:''}</div>
+    <div class="tbar"><div class="prog"><div id="pg" style="width:0"></div></div><div class="hint" id="pgt" style="margin-top:4px">0 / ${t.total} жауап белгіленді</div></div>
+    <div class="card" id="sheet">${Array.from({length:t.total},(_,i)=>`<div class="ans" data-i="${i}"><span class="n">${i+1}.</span>${[0,1,2,3].map(j=>`<button data-j="${j}">${L[j]}</button>`).join('')}</div>`).join('')}</div>
+    <div id="res"></div>
+    <button class="btn pri" id="send" style="width:100%;padding:14px">Жауаптарды жіберу</button>
+    <div style="text-align:center;margin-top:10px"><button class="link" id="back">← Артқа</button></div>`;
+  scrollTo(0,0);
+  $('#sheet').onclick=e=>{const b=e.target.closest('button');if(!b||cur.done)return;const row=b.closest('.ans'),i=+row.dataset.i;
+    cur.ans[i]=+b.dataset.j;row.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    const n=cur.ans.filter(a=>a>=0).length;$('#pg').style.width=(n/t.total*100)+'%';$('#pgt').textContent=n+' / '+t.total+' жауап белгіленді'};
+  $('#back').onclick=loadTests;
+  $('#send').onclick=async()=>{
+    const miss=cur.ans.map((a,i)=>a<0?i+1:0).filter(Boolean);
+    if(!confirm((miss.length?'Белгіленбеген сұрақтар: '+miss.join(', ')+'\n':'')+'Жауаптарды жіберейін бе? Қайта өзгерту мүмкін болмайды.'))return;
+    const b=$('#send');b.disabled=true;b.textContent='Тексерілуде…';
+    try{const r=await post({action:'testSubmit',code,name,hwId:t.hwId,answers:cur.ans});cur.done=true;showResult(r)}
+    catch(err){toast('Қате: '+err.message);b.disabled=false;b.textContent='Жауаптарды жіберу'}
+  };
+}
+function showResult(r){
+  r.detail.forEach(d=>{const bs=document.querySelectorAll(`.ans[data-i="${d.n-1}"] button`);bs.forEach(x=>x.classList.remove('on'));
+    bs[d.right].classList.add('ok');if(!d.ok&&d.your>=0)bs[d.your].classList.add('no')});
+  $('#send').remove();
+  $('#res').innerHTML=`<div class="card"><div class="score">${r.right} / ${r.total}</div><div style="text-align:center;font-weight:700">Бағаң: ${r.grade} / 10</div>
+    <div class="hint" style="text-align:center;margin-top:6px">${r.right===r.total?'Барлығы дұрыс! Жарайсың, сен ең мықтысың! 🏆':'Жасыл — дұрыс жауап, қызыл — сенің қате жауабың. Қате сұрақтарыңды PDF-тен қайта қарап шық.'}</div></div>`;
+  scrollTo(0,0);
+}
+code?loadClass():viewCode();
+</script>
+</body>
+</html>
