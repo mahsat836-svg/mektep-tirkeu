@@ -46,6 +46,17 @@ h2{margin:0 0 4px;font-size:20px}
 a.mat{display:inline-block;margin-top:10px;background:#e6eefc;color:var(--exc);padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:600}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
+.champ{margin-top:10px;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,#fff3c4,#ffd76a);color:#5a3a00;font-weight:700;text-align:center}
+.champ big{display:block;font-size:19px;margin-top:2px}
+.firstline{margin-top:8px;font-size:13px;color:#7a5200;background:#fff8e6;border-radius:9px;padding:6px 10px}
+#party{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(15,25,40,.55);padding:20px}
+#party[hidden]{display:none}
+#party .box{background:#fff;border-radius:20px;padding:26px 20px;text-align:center;max-width:380px;width:100%;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+#party .cup{font-size:72px;line-height:1}
+#party h2{font-size:24px;margin:10px 0 6px;color:#1f3a5f}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.cf{position:fixed;top:-12px;width:10px;height:14px;z-index:101;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 .link{background:none;border:0;color:var(--exc);font-weight:600;padding:0;font-size:13px}
 </style>
 </head>
@@ -56,6 +67,9 @@ a.mat{display:inline-block;margin-top:10px;background:#e6eefc;color:var(--exc);p
 </header>
 <main id="app"></main>
 <div id="toast"></div>
+<div id="party" hidden><div class="box"><div class="cup">🏆</div><h2>Жарайсың, сен ең мықтысың!</h2>
+  <div class="hint" style="font-size:15px">Тобыңда бірінші болып тапсырдың! 🎉</div>
+  <button class="btn gold" id="partyOk" style="width:100%;margin-top:16px">Рақмет! 😊</button></div></div>
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbw0DrhEvsnk63cGPyiHFOOT6lacOlEafwyi4UxMIRb0xBFnqYWBsotmLKaTSblmuRg/exec';
@@ -69,7 +83,18 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 async function get(p){const r=await fetch(API+'?'+new URLSearchParams(p));const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
 async function post(p){const r=await fetch(API,{method:'POST',body:JSON.stringify(p)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Қате');return j}
 
-let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, my=[], myLevel='', files={};
+let code=ls.get('h125s_code'), name=ls.get('h125s_name'), cls=null, my=[], myLevel='', files={}, firsts={};
+
+/* ---------- Бірінші тапсырған оқушы ---------- */
+async function loadFirsts(){try{firsts=(await get({action:'hwFirst',code})).first||{}}catch(e){firsts={}}}
+function party(){
+  $('#party').hidden=false;
+  const cols=['#e8a317','#1f9d55','#3d6fd6','#d64545','#a77bdb','#ffc93c'];
+  for(let i=0;i<90;i++){const d=document.createElement('div');d.className='cf';
+    d.style.cssText=`left:${Math.random()*100}vw;background:${cols[i%cols.length]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s;border-radius:${i%3?'2px':'50%'}`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),5500)}
+}
+$('#partyOk').onclick=()=>{$('#party').hidden=true};
 
 /* ---------- 1. Сынып коды ---------- */
 function viewCode(err){
@@ -106,7 +131,7 @@ function viewName(){
 
 /* ---------- 3. Тапсырмалар ---------- */
 async function loadMy(){
-  try{const r=await get({action:'smy',code,name});my=r.subs;myLevel=r.level||''}catch(e){my=[]}
+  try{const [r]=await Promise.all([get({action:'smy',code,name}),loadFirsts()]);my=r.subs;myLevel=r.level||''}catch(e){my=[]}
   viewList();
 }
 let hwList=[];
@@ -129,6 +154,8 @@ function viewList(){
         ${h.link?`<a class="mat" href="${esc(h.link)}" target="_blank" rel="noopener">📎 Материалды ашу</a>`:''}
         ${s&&s.checked&&s.grade!==''?`<div class="grade">Бағаң: <b>${s.grade}</b>/10${s.comment?`<div style="margin-top:4px">💬 ${esc(s.comment)}</div>`:''}</div>`:''}
         ${s&&s.checked&&s.grade===''&&s.comment?`<div class="grade">💬 ${esc(s.comment)}</div>`:''}
+        ${firsts[h.id]&&firsts[h.id].name===name?`<div class="champ">🏆 Тобыңда бірінші болып тапсырдың!<big>Жарайсың, сен ең мықтысың!</big></div>`
+          :firsts[h.id]?`<div class="firstline">🏆 Тобыңда бірінші тапсырған: <b>${esc(firsts[h.id].name)}</b> — жарайсың, сен ең мықтысың!</div>`:''}
         ${s?`<div class="hint" style="margin-top:8px">Соңғы жіберілгені: ${dtf(s.time)}</div>`:''}
         <button class="btn ${s?'':'gold'} open" style="width:100%;margin-top:12px">${s?'Қайта жіберу':'📷 Жұмысты жіберу'}</button>
         <div class="panel" hidden>
@@ -167,8 +194,10 @@ $('#app').addEventListener('click',async e=>{
     const list=files[id]||[], text=card.querySelector('textarea').value.trim();
     if(!list.length&&!text)return toast('Сурет немесе жауап қосыңыз');
     const b=e.target.closest('.send');b.disabled=true;b.textContent='Жіберілуде… күте тұрыңыз';
+    const wasFirst=!!firsts[id];
     try{await post({action:'submit',code,name,hwId:id,text,files:list.map(f=>({type:f.type,data:f.data}))});
-      files[id]=[];toast('Жіберілді ✓ Рақмет!');await loadMy()}
+      files[id]=[];toast('Жіберілді ✓ Рақмет!');await loadMy();
+      if(!wasFirst&&firsts[id]&&firsts[id].name===name)party()}
     catch(err){toast('Қате: '+err.message);b.disabled=false;b.textContent='Қайта жіберу'}
   }
 });

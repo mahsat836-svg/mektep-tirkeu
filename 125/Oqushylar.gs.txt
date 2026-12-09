@@ -1,0 +1,177 @@
+/**
+ * 125 HIGHSCHOOL — ҚОСЫМША ФАЙЛ: оқушыларды басқару + «Бірінші тапсырған» оқушы
+ *
+ * ОРНАТУ (1 рет):
+ * 1) Apps Script → «+» → Сценарий → атын Oqushylar деп қойып, осы кодты түгел қойыңыз.
+ * 2) Төмендегі MUGALIM_KILTI ішіне сайттағы ⚙️ Баптау → «Мұғалім кілті» дегенді жазыңыз
+ *    (кілт бос болса, бос қалдырыңыз).
+ * 3) Code.gs файлында:
+ *    function doGet(e) {      ← осы жолдың астына:
+ *      var x = extraRoute_(e.parameter); if (x) return x;
+ *    function doPost(e) {     ← осы жолдың астына:
+ *      var x = extraRoute_(JSON.parse(e.postData.contents)); if (x) return x;
+ * 4) Енгізу → Енгізулерді басқару → ✏️ → Нұсқа: «Жаңа нұсқа» → Енгізу.
+ *    (Сілтеме өзгермейді. Бірнеше енгізу болса — әрқайсысын жаңартыңыз.)
+ */
+
+var MUGALIM_KILTI = '';
+
+var EXTRA_ACTIONS = { stAdd: 1, stRename: 1, stDelete: 1, hwFirst: 1 };
+
+function extraRoute_(p) {
+  p = p || {};
+  if (!EXTRA_ACTIONS[p.action]) return null;           // басқа әрекеттер — Code.gs-те
+  var res;
+  try {
+    if (p.action === 'hwFirst') res = hwFirst_(p);
+    else {
+      if (MUGALIM_KILTI && String(p.key || '') !== MUGALIM_KILTI) throw new Error('Мұғалім кілті қате');
+      var lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        if (p.action === 'stAdd') res = stAdd_(p);
+        else if (p.action === 'stRename') res = stRename_(p);
+        else if (p.action === 'stDelete') res = stDelete_(p);
+      } finally { lock.releaseLock(); }
+    }
+  } catch (err) {
+    res = { ok: false, error: String(err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- көмекшілер ---------- */
+function ex_norm_(s) {
+  var lat = { A: 'А', B: 'В', E: 'Е', K: 'К', M: 'М', H: 'Н', O: 'О', P: 'Р', C: 'С', T: 'Т', X: 'Х' };
+  return String(s == null ? '' : s).trim().toUpperCase().replace(/\s+/g, '').replace(/[ABEKMHOPCTX]/g, function (c) { return lat[c]; });
+}
+function ex_clean_(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function ex_sheet_(name) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sh) throw new Error('«' + name + '» парағы табылмады');
+  return sh;
+}
+// Бағанды тақырыбы бойынша табу (0-ден басталатын индекс), табылмаса -1
+function ex_col_(head, names) {
+  for (var i = 0; i < head.length; i++) {
+    var h = String(head[i]).toLowerCase();
+    for (var j = 0; j < names.length; j++) if (h.indexOf(names[j].toLowerCase()) === 0) return i;
+  }
+  return -1;
+}
+function ex_students_() {
+  var sh = ex_sheet_('Оқушылар'), v = sh.getDataRange().getValues(), head = v[0];
+  var cC = ex_col_(head, ['Сынып']), cN = ex_col_(head, ['Оқушының', 'Аты']);
+  if (cC < 0) cC = 0; if (cN < 0) cN = 1;
+  return { sh: sh, v: v, head: head, cC: cC, cN: cN };
+}
+function ex_updateCount_(cls) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Сыныптар'); if (!sh) return;
+  var v = sh.getDataRange().getValues(), head = v[0];
+  var cC = ex_col_(head, ['Сынып']), cK = ex_col_(head, ['Оқушы саны']);
+  if (cC < 0 || cK < 0) return;
+  var st = ex_students_(), n = 0;
+  for (var i = 1; i < st.v.length; i++) if (ex_norm_(st.v[i][st.cC]) === ex_norm_(cls) && ex_clean_(st.v[i][st.cN])) n++;
+  for (var r = 1; r < v.length; r++) if (ex_norm_(v[r][cC]) === ex_norm_(cls)) { sh.getRange(r + 1, cK + 1).setValue(n); break; }
+}
+
+/* ---------- Оқушы қосу ---------- */
+function stAdd_(p) {
+  var cls = ex_clean_(p.cls), name = ex_clean_(p.name);
+  if (!cls || !name) throw new Error('Сынып пен аты-жөнін жазыңыз');
+  var st = ex_students_(), last = 0;
+  for (var i = 1; i < st.v.length; i++) {
+    if (ex_norm_(st.v[i][st.cC]) !== ex_norm_(cls)) continue;
+    if (ex_norm_(st.v[i][st.cN]) === ex_norm_(name)) throw new Error(name + ' — бұл сыныпта бар');
+    last = i + 1;                                         // осы сыныптың соңғы жолы
+  }
+  var row = []; for (var k = 0; k < st.head.length; k++) row.push('');
+  row[st.cC] = cls; row[st.cN] = name;
+  var cP = ex_col_(st.head, ['Ата-ана']); if (cP >= 0 && p.phone) row[cP] = ex_clean_(p.phone);
+  var cL = ex_col_(st.head, ['Деңгей']); if (cL >= 0 && p.level) row[cL] = ex_clean_(p.level);
+  if (last) { st.sh.insertRowAfter(last); st.sh.getRange(last + 1, 1, 1, row.length).setValues([row]); }
+  else st.sh.appendRow(row);
+  ex_updateCount_(cls);
+  return { ok: true, student: { cls: cls, name: name, level: p.level || '' } };
+}
+
+/* ---------- Атын түзету (барлық парақта) ---------- */
+function stRename_(p) {
+  var cls = ex_clean_(p.cls), from = ex_clean_(p.from), to = ex_clean_(p.to);
+  if (!cls || !from || !to) throw new Error('Деректер толық емес');
+  if (from === to) return { ok: true, changed: 0 };
+  var st = ex_students_(), found = -1;
+  for (var i = 1; i < st.v.length; i++) {
+    if (ex_norm_(st.v[i][st.cC]) !== ex_norm_(cls)) continue;
+    var nm = ex_clean_(st.v[i][st.cN]);
+    if (nm === from) found = i;
+    else if (ex_norm_(nm) === ex_norm_(to)) throw new Error(to + ' — бұл сыныпта бұрыннан бар');
+  }
+  if (found < 0) throw new Error(from + ' табылмады');
+  st.sh.getRange(found + 1, st.cN + 1).setValue(to);
+  var changed = 1;
+  // Журнал мен Тапсырулар: «Сынып» + «Оқушы» бағандары
+  ['Журнал', 'Тапсырулар'].forEach(function (name) {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name); if (!sh) return;
+    var v = sh.getDataRange().getValues(), head = v[0];
+    var cC = ex_col_(head, ['Сынып']), cN = ex_col_(head, ['Оқушы']);
+    if (cC < 0 || cN < 0) return;
+    var col = sh.getRange(1, cN + 1, v.length, 1).getValues(), any = false;
+    for (var r = 1; r < v.length; r++) {
+      if (ex_norm_(v[r][cC]) === ex_norm_(cls) && ex_clean_(v[r][cN]) === from) { col[r][0] = to; any = true; changed++; }
+    }
+    if (any) sh.getRange(1, cN + 1, v.length, 1).setValues(col);
+  });
+  // Хабарламалар: «Оқушылар» мәтініндегі атын ауыстыру
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Хабарламалар');
+  if (sh) {
+    var v = sh.getDataRange().getValues(), head = v[0];
+    var cC = ex_col_(head, ['Сынып']), cN = ex_col_(head, ['Оқушылар']);
+    if (cC >= 0 && cN >= 0) {
+      var col = sh.getRange(1, cN + 1, v.length, 1).getValues(), any = false;
+      for (var r = 1; r < v.length; r++) {
+        if (ex_norm_(v[r][cC]) !== ex_norm_(cls)) continue;
+        var t = String(col[r][0]); if (t.indexOf(from) < 0) continue;
+        col[r][0] = t.split(from).join(to); any = true;
+      }
+      if (any) sh.getRange(1, cN + 1, v.length, 1).setValues(col);
+    }
+  }
+  return { ok: true, changed: changed };
+}
+
+/* ---------- Тізімнен шығару (журналдағы бұрынғы бағалары сақталады) ---------- */
+function stDelete_(p) {
+  var cls = ex_clean_(p.cls), name = ex_clean_(p.name);
+  var st = ex_students_();
+  for (var i = st.v.length - 1; i >= 1; i--) {
+    if (ex_norm_(st.v[i][st.cC]) === ex_norm_(cls) && ex_clean_(st.v[i][st.cN]) === name) {
+      st.sh.deleteRow(i + 1); ex_updateCount_(cls); return { ok: true };
+    }
+  }
+  throw new Error(name + ' табылмады');
+}
+
+/* ---------- Әр тапсырма бойынша топта БІРІНШІ тапсырған оқушы ---------- */
+function hwFirst_(p) {
+  var code = ex_clean_(p.code), cls = ex_clean_(p.cls);
+  if (code) {
+    var sk = ex_sheet_('Сыныптар').getDataRange().getValues(), h = sk[0];
+    var cC = ex_col_(h, ['Сынып']), cK = ex_col_(h, ['Оқушы коды']);
+    cls = '';
+    for (var r = 1; r < sk.length; r++) if (String(sk[r][cK]).trim() === code) { cls = String(sk[r][cC]); break; }
+    if (!cls) throw new Error('Сынып коды қате');
+  }
+  var v = ex_sheet_('Тапсырулар').getDataRange().getValues(), head = v[0];
+  var cT = ex_col_(head, ['Уақыт']), cH = ex_col_(head, ['Тапсырма ID']), cS = ex_col_(head, ['Сынып']), cN = ex_col_(head, ['Оқушы']);
+  var first = {};
+  for (var i = 1; i < v.length; i++) {
+    if (cls && ex_norm_(v[i][cS]) !== ex_norm_(cls)) continue;
+    var t = v[i][cT] instanceof Date ? v[i][cT].getTime() : new Date(v[i][cT]).getTime();
+    if (isNaN(t)) continue;
+    var id = String(v[i][cH]);
+    if (!first[id] || t < first[id].t) first[id] = { t: t, name: ex_clean_(v[i][cN]), cls: String(v[i][cS]) };
+  }
+  var out = {};
+  Object.keys(first).forEach(function (id) { out[id] = { name: first[id].name, cls: first[id].cls, time: new Date(first[id].t).toISOString() }; });
+  return { ok: true, first: out };
+}

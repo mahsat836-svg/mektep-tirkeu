@@ -131,6 +131,13 @@ textarea{width:100%;resize:vertical}
 .lv{display:inline-block;min-width:22px;text-align:center;padding:2px 7px;border-radius:7px;font-size:12px;font-weight:800;color:#fff;vertical-align:middle}
 .lvA{background:#1f9d55}.lvB{background:#d98e04}.lvC{background:#d64545}.lv0{background:#a0a8b8}
 .lv.auto{opacity:.55}
+.pill.first{background:linear-gradient(90deg,#ffe08a,#ffc93c);color:#6b4500}
+.sub.isfirst{border-left-color:#ffc93c;background:linear-gradient(180deg,#fffaf0,#fff)}
+.stl{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;box-shadow:var(--sh);padding:8px 10px;margin-bottom:6px;border-left:5px solid var(--c,#d5dae4)}
+.stl .i{color:var(--mute);font-size:12px;width:22px;text-align:right}
+.stl .nm{flex:1;font-weight:600}
+.stl input{flex:1;min-width:0}
+.stadd{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .tile{background:#fff;border-radius:12px;box-shadow:var(--sh);padding:10px 6px;text-align:center}
 .tile b{display:block;font-size:22px;color:var(--navy);line-height:1.2}
@@ -158,6 +165,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
   <button data-tab="journal">Журнал</button>
   <button data-tab="hw">Үй жұмысы</button>
   <button data-tab="q">Сапа</button>
+  <button data-tab="st">Тізім</button>
   <button data-tab="settings" title="Баптау">⚙️</button>
 </nav>
 
@@ -267,6 +275,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
       <div class="hint" style="margin-top:8px">Сабақ пен үй жұмысының бағалары (1–10) бірге есептеледі. 5 баллдыққа аудару: 9–10 → «5», 7–8 → «4», 5–6 → «3», 1–4 → «2». <b>Сапа</b> — орташасы 7-ден жоғары оқушылар үлесі, <b>үлгерім</b> — 5-тен жоғары оқушылар үлесі. Деңгей: A ≥ 8, B 6–7.9, C &lt; 6.</div>
     </div>
     <div id="qOut"></div>
+  </section>
+
+  <!-- ОҚУШЫЛАР ТІЗІМІ -->
+  <section class="view" id="v-st" hidden>
+    <div class="card">
+      <div class="row"><b style="font-size:16px;flex:1">Оқушылар тізімі</b><select id="stCls"></select></div>
+      <div class="hint" style="margin-top:6px">Жаңа оқушыны қосыңыз немесе ✏️ басып атын түзетіңіз. Ат түзетілсе, журналдағы бағалары мен үй жұмыстары да жаңа атқа көшеді.</div>
+      <div class="stadd"><input type="text" id="stNew" placeholder="Тегі Аты (мысалы: Сейтжан Аружан)"><button class="btn pri" id="stAddBtn">＋ Қосу</button></div>
+      <input type="text" id="stPhone" placeholder="Ата-ана телефоны (міндетті емес)" style="width:100%;margin-top:8px">
+    </div>
+    <div id="stOut" style="margin-top:12px"></div>
   </section>
 
   <!-- БАПТАУ -->
@@ -628,6 +647,9 @@ const STU_URL=location.origin+location.pathname.replace(/index\.html$/,'').repla
 const dtf=iso=>{const d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const driveId=u=>(String(u).match(/\/d\/([\w-]+)/)||String(u).match(/id=([\w-]+)/)||[])[1];
 function latestSubs(hwId){const m={};hwData.subs.filter(s=>s.hwId===hwId).forEach(s=>{(m[s.name]=m[s.name]||[]).push(s)});Object.values(m).forEach(a=>a.sort((x,y)=>x.time<y.time?1:-1));return m}
+// Топта бірінші тапсырған оқушы (ең ерте жіберілген жұмыс)
+function firstOf(hwId){let f=null;hwData.subs.forEach(s=>{if(s.hwId===hwId&&(!f||s.time<f.time))f=s});return f}
+const PRAISE='Жарайсың, сен ең мықтысың! 🏆 Тобыңда бірінші болып тапсырдың!';
 function renderHwForm(){
   $('#hwCls').innerHTML=classes.map(c=>`<button class="chip ${hwSel.has(c.cls)?'on':''}" data-c="${esc(c.cls)}">${esc(c.cls)}</button>`).join('');
   if(!$('#hwDue').value)$('#hwDue').value=addDays(today(),2);
@@ -659,7 +681,7 @@ function renderHwList(){
     return `<button class="hwc" style="--c:${color(h.cls)}" data-id="${esc(h.id)}">
       <div class="c">${esc(h.cls)} · ${esc(h.title)} ${h.level?`<span class="lv lv${h.level}">${h.level}</span>`:''}</div>
       <div class="t">Мерзімі: ${h.due?fmt(h.due):'—'}${over?' (өтті)':''}</div>
-      <div class="pills"><span class="pill ok">Тапсырды: ${done}${total?'/'+total:''}</span>${unchecked?`<span class="pill no">Тексерілмеген: ${unchecked}</span>`:''}${h.active?'':'<span class="pill gray">Жабық</span>'}</div></button>`}).join('');
+      <div class="pills">${firstOf(h.id)?`<span class="pill first">🏆 ${esc(firstOf(h.id).name)}</span>`:''}<span class="pill ok">Тапсырды: ${done}${total?'/'+total:''}</span>${unchecked?`<span class="pill no">Тексерілмеген: ${unchecked}</span>`:''}${h.active?'':'<span class="pill gray">Жабық</span>'}</div></button>`}).join('');
 }
 $('#hwFilter').onchange=renderHwList;
 $('#hwReload').onclick=loadHw;
@@ -682,25 +704,28 @@ function renderSubs(){
     <div class="row" style="margin-top:10px"><button class="btn" id="hwToggle">${h.active?'🔒 Тапсырманы жабу':'🔓 Қайта ашу'}</button></div>`;
   $('#hwToggle').onclick=async()=>{try{await api.post({action:'hwToggle',id:h.id,active:!h.active});h.active=!h.active;renderSubs();toast(h.active?'Ашылды':'Жабылды')}catch(e){toast('Қате: '+e.message)}};
   const names=studentsOf(h.cls).filter(x=>!h.level||x.level===h.level).map(s=>s.name);Object.keys(m).forEach(n=>{if(!names.includes(n))names.push(n)});
-  const rank=n=>!m[n]?2:m[n][0].checked?1:0;
+  const fst=firstOf(h.id), fn=fst&&fst.name;
+  const rank=n=>n===fn?-1:!m[n]?2:m[n][0].checked?1:0;
   names.sort((a,b)=>rank(a)-rank(b));
   $('#subList').innerHTML=names.map(n=>{
     const a=m[n];
     if(!a) return `<div class="sub none"><div class="top"><span class="nm">${esc(n)}</span><span class="pill gray">Тапсырмаған</span></div></div>`;
     const s=a[0], late=h.due&&s.time.slice(0,10)>h.due;
-    return `<div class="sub ${s.checked?'done':'new'}" data-id="${esc(s.id)}">
-      <div class="top"><span class="nm">${esc(n)}</span>${late?'<span class="pill no">Кешікті</span>':''}<span class="pill ${s.checked?'ok':'blue'}">${s.checked?'Тексерілді':'Жаңа'}</span></div>
+    const isF=n===fn;
+    return `<div class="sub ${s.checked?'done':'new'} ${isF?'isfirst':''}" data-id="${esc(s.id)}">
+      <div class="top"><span class="nm">${esc(n)}</span>${isF?'<span class="pill first">🏆 Бірінші тапсырды</span>':''}${late?'<span class="pill no">Кешікті</span>':''}<span class="pill ${s.checked?'ok':'blue'}">${s.checked?'Тексерілді':'Жаңа'}</span></div>
       <div class="t hint">${dtf(s.time)}${a.length>1?` · ${a.length}-рет жіберді`:''}</div>
       ${s.text?`<div class="ans">${esc(s.text)}</div>`:''}
       ${s.files.length?`<div class="thumbs">${s.files.map((u,i)=>{const id=driveId(u);return `<a href="${esc(u)}" target="_blank" rel="noopener">${id?`<img src="https://drive.google.com/thumbnail?id=${id}&sz=w300" alt="${i+1}" onerror="this.replaceWith('Файл ${i+1}')">`:'Файл '+(i+1)}</a>`}).join('')}</div>`:''}
       <div class="gradebox"><div class="grades">${[1,2,3,4,5,6,7,8,9,10].map(g=>`<button data-g="${g}" class="${s.grade!==''&&+s.grade===g?'on':''}">${g}</button>`).join('')}</div>
-      <input type="text" class="cm" placeholder="Пікір (оқушы көреді)" value="${esc(s.comment)}">
-      <div class="row" style="margin-top:8px"><button class="btn pri sv">Бағалау</button></div></div>
+      <input type="text" class="cm" placeholder="Пікір (оқушы көреді)" value="${esc(s.comment||(isF?PRAISE:''))}">
+      <div class="row" style="margin-top:8px"><button class="btn pri sv">Бағалау</button>${isF?'':'<button class="btn praise">🏆 Мақтау</button>'}</div></div>
     </div>`}).join('');
 }
 $('#subList').addEventListener('click',async e=>{
   const card=e.target.closest('.sub[data-id]');if(!card)return;
   const s=hwData.subs.find(x=>x.id===card.dataset.id);
+  if(e.target.closest('.praise')){card.querySelector('.cm').value='Жарайсың, сен ең мықтысың! 🏆';return}
   const g=e.target.closest('[data-g]');
   if(g){card.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b===g&&!b.classList.contains('on')));return}
   if(e.target.closest('.sv')){
@@ -860,13 +885,70 @@ $('#tgSave').onclick=async()=>{const t=$('#tgToken').value.trim();if(!t)return t
   $('#tgSave').disabled=false};
 $('#tgRefresh').onclick=async()=>{try{const r=await api.post({action:'tgStatus'});tgBot=r.bot;renderTg(r.linked);toast('Қосылған топ: '+r.linked.length)}catch(e){toast('Қате: '+e.message)}};
 
+/* ===================== Оқушылар тізімі ===================== */
+const cleanName=s=>String(s||'').replace(/\s+/g,' ').trim();
+function renderSt(){
+  const sel=$('#stCls'), keep=sel.value;
+  sel.innerHTML=classes.map(c=>`<option value="${esc(c.cls)}">${esc(c.cls)} · ${esc(c.title||'')}</option>`).join('');
+  if(keep)sel.value=keep;
+  const c=sel.value, list=studentsOf(c);
+  if(api.demo()){$('#stOut').innerHTML='<div class="empty card">Тізімді өзгерту Google Sheets жалғанғанда жұмыс істейді</div>';return}
+  $('#stOut').innerHTML=`<div class="hint" style="margin:0 2px 8px">${esc(c)}: <b>${list.length}</b> оқушы</div>`+
+    (list.length?list.map((s,i)=>`<div class="stl" style="--c:${color(c)}" data-n="${esc(s.name)}">
+      <span class="i">${i+1}</span><span class="nm">${esc(s.name)}</span>${s.level?`<span class="lv lv${esc(s.level)}">${esc(s.level)}</span>`:''}
+      <button class="ico ed" title="Атын түзету">✏️</button><button class="ico del" title="Тізімнен шығару">🗑</button></div>`).join('')
+      :'<div class="empty card">Бұл сыныпта оқушы жоқ</div>');
+}
+$('#stCls').onchange=renderSt;
+$('#stAddBtn').onclick=async()=>{
+  const c=$('#stCls').value, name=cleanName($('#stNew').value), phone=$('#stPhone').value.trim();
+  if(!name)return toast('Оқушының аты-жөнін жазыңыз');
+  if(name.split(' ').length<2)return toast('Тегі мен атын бірге жазыңыз');
+  if(studentsOf(c).some(s=>norm(s.name)===norm(name)))return toast('Бұл оқушы тізімде бар');
+  const b=$('#stAddBtn');b.disabled=true;
+  try{await api.post({action:'stAdd',cls:c,name,phone});students.push({cls:c,name,level:''});
+    $('#stNew').value='';$('#stPhone').value='';toast('Қосылды ✓ '+name);renderSt()}
+  catch(e){toast('Қате: '+e.message)}
+  b.disabled=false;
+};
+$('#stNew').onkeydown=e=>{if(e.key==='Enter')$('#stAddBtn').click()};
+$('#stOut').addEventListener('click',async e=>{
+  const row=e.target.closest('.stl');if(!row)return;
+  const c=$('#stCls').value, old=row.dataset.n;
+  if(e.target.closest('.ed')){
+    row.innerHTML=`<input type="text" value="${esc(old)}"><button class="btn pri ok">✓</button><button class="btn no">✕</button>`;
+    const inp=row.querySelector('input');inp.focus();inp.select();
+    inp.onkeydown=ev=>{if(ev.key==='Enter')row.querySelector('.ok').click();if(ev.key==='Escape')renderSt()};
+    return;
+  }
+  if(e.target.closest('.no'))return renderSt();
+  if(e.target.closest('.ok')){
+    const nw=cleanName(row.querySelector('input').value);
+    if(!nw||nw===old)return renderSt();
+    if(studentsOf(c).some(s=>s.name!==old&&norm(s.name)===norm(nw)))return toast('Бұл ат тізімде бар');
+    e.target.disabled=true;
+    try{const r=await api.post({action:'stRename',cls:c,from:old,to:nw});
+      const s=students.find(x=>norm(x.cls)===norm(c)&&x.name===old);if(s)s.name=nw;
+      hwData.subs.forEach(x=>{const xc=x.cls||(hwData.assignments.find(h=>h.id===x.hwId)||{}).cls;if(norm(xc)===norm(c)&&x.name===old)x.name=nw});dayCache={};qData=null;
+      toast(`Түзетілді ✓ ${nw} (${r.changed||1} жазба)`);renderSt()}
+    catch(err){toast('Қате: '+err.message);e.target.disabled=false}
+    return;
+  }
+  if(e.target.closest('.del')){
+    if(!confirm(old+' — тізімнен шығарылсын ба?\nЖурналдағы бұрынғы бағалары сақталады.'))return;
+    try{await api.post({action:'stDelete',cls:c,name:old});
+      students=students.filter(x=>!(norm(x.cls)===norm(c)&&x.name===old));toast('Шығарылды: '+old);renderSt()}
+    catch(err){toast('Қате: '+err.message)}
+  }
+});
+
 /* ===================== Навигация ===================== */
 function show(v){
   $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v||(v==='lesson'&&b.dataset.tab==='today')||(v==='hwsub'&&b.dataset.tab==='hw')));
   $('#savebar').hidden=v!=='lesson';
 }
-$$('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='today')renderToday();if(b.dataset.tab==='hw')loadHw();if(b.dataset.tab==='q'&&!qData)loadQ()});
+$$('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='today')renderToday();if(b.dataset.tab==='hw')loadHw();if(b.dataset.tab==='q'&&!qData)loadQ();if(b.dataset.tab==='st')renderSt()});
 $('#lessons').addEventListener('click',e=>{const b=e.target.closest('.lesson');if(b)openLesson($('#date').value,+b.dataset.n,b.dataset.c)});
 $('#xOpen').onclick=()=>openLesson($('#date').value,+$('#xLes').value,$('#xCls').value);
 $('#back').onclick=()=>{show('today');renderToday()};
