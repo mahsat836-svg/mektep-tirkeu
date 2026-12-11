@@ -152,6 +152,16 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
 .qhist div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 2px;font-size:14px}
 @media print{header,nav,.savebar,.noprint,#pending{display:none!important}main{padding:0;max-width:none}.tablewrap{max-height:none;box-shadow:none;overflow:visible}body{background:#fff}.card,.tile{box-shadow:none;border:1px solid #ddd}}
 @media(max-width:520px){.jfilters{grid-template-columns:1fr 1fr}.jfilters label:first-child{grid-column:1/-1}}
+.tin{margin-top:10px;background:#f2f6ff;border:1px dashed #9db4e0;border-radius:10px;padding:10px}
+.tin .pick{display:block;text-align:center;padding:10px;border-radius:9px;background:#fff;border:1px solid var(--line);cursor:pointer;font-size:14px}
+.tin .pick input,.hwpdf input{display:none}
+.tin .prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tin .prev>div{position:relative;width:64px;height:64px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:12px;overflow:hidden}
+.tin .prev img{width:100%;height:100%;object-fit:cover}
+.tin .prev button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:20px;height:20px;background:#0008;color:#fff;font-size:11px;cursor:pointer}
+.tin textarea{width:100%;margin-top:8px}
+.btn.tadd{margin-top:8px;font-size:13px}
+.hwpdf{display:inline-block;margin-top:6px;padding:7px 12px;border-radius:9px;border:1px dashed #9db4e0;background:#f2f6ff;cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
@@ -237,6 +247,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
       <textarea id="hwDesc" rows="3" placeholder="Не орындау керек: есеп нөмірлері, нұсқау…"></textarea>
       <label class="f">Материал сілтемесі (Google Drive, YouTube, сайт — міндетті емес)</label>
       <input type="url" id="hwLink" placeholder="https://…">
+      <label class="hwpdf">📄 Есептерді PDF ретінде жүктеу<input type="file" id="hwPdf" accept="application/pdf"></label> <span class="hint" id="hwPdfSt"></span>
       <label class="f">Деңгей (оқушы тек өз деңгейінің тапсырмасын көреді)</label>
       <select id="hwLevel"><option value="">Барлық оқушыға</option><option value="A">A — жоғары деңгей</option><option value="B">B — орта деңгей</option><option value="C">C — бастапқы деңгей</option></select>
       <label class="f">Тапсыру мерзімі</label>
@@ -719,7 +730,7 @@ $('#hwCreate').onclick=async()=>{
   const p={action:'hwCreate',classes:[...hwSel],title:$('#hwTitle').value.trim(),desc:$('#hwDesc').value.trim(),link:$('#hwLink').value.trim(),due:$('#hwDue').value,level:$('#hwLevel').value};
   if(!p.classes.length){toast('Сынып таңдаңыз');return} if(!p.title){toast('Тақырып жазыңыз');return}
   const b=$('#hwCreate');b.disabled=true;
-  try{await api.post(p);toast('Жарияланды ✓ '+p.classes.join(', '));$('#hwTitle').value='';$('#hwDesc').value='';$('#hwLink').value='';hwSel.clear();await loadHw()}catch(e){toast('Қате: '+e.message)}
+  try{await api.post(p);toast('Жарияланды ✓ '+p.classes.join(', '));$('#hwTitle').value='';$('#hwDesc').value='';$('#hwLink').value='';$('#hwPdfSt').textContent='';hwSel.clear();await loadHw()}catch(e){toast('Қате: '+e.message)}
   b.disabled=false;
 };
 function renderSubs(){
@@ -737,8 +748,8 @@ function renderSubs(){
   names.sort((a,b)=>rank(a)-rank(b));
   $('#subList').innerHTML=names.map(n=>{
     const a=m[n];
-    if(!a) return `<div class="sub none"><div class="top"><span class="nm">${esc(n)}</span><span class="pill gray">Тапсырмаған</span></div></div>`;
-    const s=a[0], late=h.due&&s.time.slice(0,10)>h.due;
+    if(!a) return `<div class="sub none"><div class="top"><span class="nm">${esc(n)}</span><span class="pill gray">Тапсырмаған</span></div>${tinHtml(n)}</div>`;
+    const s=a[0], late=h.due&&s.time.slice(0,10)>h.due&&String(s.text||'').indexOf(WA_MARK)!==0;
     const isF=n===fn;
     return `<div class="sub ${s.checked?'done':'new'} ${isF?'isfirst':''}" data-id="${esc(s.id)}">
       <div class="top"><span class="nm">${esc(n)}</span>${isF?'<span class="pill first">🏆 Бірінші тапсырды</span>':''}${late?'<span class="pill no">Кешікті</span>':''}<span class="pill ${s.checked?'ok':'blue'}">${s.checked?'Тексерілді':'Жаңа'}</span></div>
@@ -748,6 +759,7 @@ function renderSubs(){
       <div class="gradebox"><div class="grades">${[1,2,3,4,5,6,7,8,9,10].map(g=>`<button data-g="${g}" class="${s.grade!==''&&+s.grade===g?'on':''}">${g}</button>`).join('')}</div>
       <input type="text" class="cm" placeholder="Пікір (оқушы көреді)" value="${esc(s.comment||(isF?PRAISE:''))}">
       <div class="row" style="margin-top:8px"><button class="btn pri sv">Бағалау</button>${isF?'':'<button class="btn praise">🏆 Мақтау</button>'}</div></div>
+      ${tinHtml(n)}
     </div>`}).join('');
 }
 $('#subList').addEventListener('click',async e=>{
@@ -762,6 +774,86 @@ $('#subList').addEventListener('click',async e=>{
     try{await api.post({action:'hwGrade',id:s.id,grade,comment});s.grade=grade;s.comment=comment;s.checked=true;toast('Сақталды ✓ '+s.name);renderSubs()}catch(err){toast('Қате: '+err.message);b.disabled=false}
   }
 });
+
+/* ===================== Мұғалім оқушының орнына енгізеді (WhatsApp) ===================== */
+const WA_MARK='📲 WhatsApp арқылы келді (мұғалім енгізді)';
+let tFiles={};
+function tinHtml(n){
+  return `<button class="btn tadd" data-tn="${esc(n)}">📲 WhatsApp-тан келгенін енгізу</button>
+    <div class="tin" data-tn="${esc(n)}" hidden>
+      <label class="pick">📷 Сурет немесе 📄 PDF таңдау (8 файлға дейін)<input type="file" accept="image/*,application/pdf" multiple></label>
+      <div class="prev"></div>
+      <textarea rows="2" placeholder="Ескерту (міндетті емес)"></textarea>
+      <button class="btn pri tsend" style="width:100%;margin-top:8px">Журналға енгізу</button>
+    </div>`;
+}
+function compressT(file){
+  return new Promise((res,rej)=>{
+    if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+      if(file.size>9.5e6)return rej(new Error('PDF 10 МБ-тан аспасын: '+file.name));
+      const fr=new FileReader();fr.onload=()=>res({type:'application/pdf',data:String(fr.result).split(',')[1],thumb:'',nm:file.name});fr.onerror=rej;fr.readAsDataURL(file);return;
+    }
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);const d=c.toDataURL('image/jpeg',0.82);res({type:'image/jpeg',data:d.split(',')[1],thumb:d})};
+    img.onerror=()=>rej(new Error('Суретті оқу мүмкін болмады: '+file.name));img.src=url;
+  });
+}
+function tinPrev(box){
+  const list=tFiles[box.dataset.tn]||[];
+  box.querySelector('.prev').innerHTML=list.map((f,i)=>`<div>${f.thumb?`<img src="${f.thumb}">`:'PDF'}<button data-trm="${i}">✕</button></div>`).join('');
+}
+async function teacherSubmit(h,name,files,note){
+  const c=clsOf(h.cls);
+  if(!api.demo()&&!c.code) throw new Error(h.cls+' сыныбының коды жоқ (Сыныптар парағы)');
+  const text=WA_MARK+(note?'\n'+note:'');
+  let reopened=false;
+  if(!h.active&&!api.demo()){await api.post({action:'hwToggle',id:h.id,active:true});reopened=true}
+  try{
+    await api.post({action:'submit',code:c.code,name,hwId:h.id,text,files:files.map(f=>({type:f.type,data:f.data}))});
+  }finally{
+    if(reopened){try{await api.post({action:'hwToggle',id:h.id,active:false})}catch(e){toast('Ескерту: тапсырманы қайта жабу керек')}}
+  }
+}
+$('#subList').addEventListener('click',async e=>{
+  const open=e.target.closest('.tadd');
+  if(open){const box=open.parentElement.querySelector(`.tin[data-tn="${CSS.escape(open.dataset.tn)}"]`);if(box)box.hidden=!box.hidden;return}
+  const box=e.target.closest('.tin');if(!box)return;
+  const n=box.dataset.tn;
+  const rm=e.target.closest('[data-trm]');if(rm){tFiles[n].splice(+rm.dataset.trm,1);tinPrev(box);return}
+  const b=e.target.closest('.tsend');if(!b)return;
+  const list=tFiles[n]||[];
+  if(!list.length)return toast('Сурет немесе PDF таңдаңыз');
+  b.disabled=true;b.textContent='Жіберілуде…';
+  const h=hwCur;
+  try{
+    await teacherSubmit(h,n,list,box.querySelector('textarea').value.trim());
+    tFiles[n]=[];toast('Енгізілді ✓ '+n);
+    await loadHw();hwCur=hwData.assignments.find(x=>x.id===h.id)||h;renderSubs();
+  }catch(err){toast('Қате: '+err.message);b.disabled=false;b.textContent='Журналға енгізу'}
+});
+$('#subList').addEventListener('change',async e=>{
+  if(e.target.type!=='file')return;const box=e.target.closest('.tin');if(!box)return;const n=box.dataset.tn;
+  tFiles[n]=tFiles[n]||[];
+  for(const f of [...e.target.files]){if(tFiles[n].length>=8){toast('Ең көбі 8 файл');break}
+    try{tFiles[n].push(await compressT(f))}catch(err){toast(err.message)}}
+  e.target.value='';tinPrev(box);
+});
+$('#hwPdf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const st=$('#hwPdfSt');
+  try{
+    if(api.demo())throw new Error('Алдымен Google Sheets-ке қосылыңыз');
+    const x=await compressT(f);
+    if(x.type!=='application/pdf'||x.data.indexOf('JVBER')!==0)throw new Error('Бұл PDF файл емес');
+    st.textContent='Жүктелуде…';
+    const r=await api.post({action:'hwFile',name:($('#hwTitle').value.trim()||f.name.replace(/\.pdf$/i,'')),data:x.data});
+    $('#hwLink').value=r.url;st.textContent='✓ '+f.name+' жүктелді';
+  }catch(err){
+    st.textContent='';
+    toast(/Белгісіз|Unknown/i.test(err.message)?'Apps Script-ті жаңарту керек (нұсқаулықты қараңыз)':'Қате: '+err.message);
+  }
+};
 
 /* ===================== Тест жасау ===================== */
 let tSel=new Set();
